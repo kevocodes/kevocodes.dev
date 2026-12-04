@@ -27,6 +27,6 @@
     "@resvg/resvg-js": "^2.6.2",
     "pagefind": "^1.6.0",
     "satori": "^0.64.3",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   }
 }
