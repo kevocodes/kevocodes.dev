@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BlogIndexPage from '../../../components/BlogIndexPage.astro';
-import { getPosts, tagsOf } from '../../../lib/blog';
+import { getPosts, tagHref, tagsOf } from '../../../lib/blog';
+import { breadcrumbs } from '../../../lib/jsonld';
 import { t } from '../../../i18n/ui';
 
 export async function getStaticPaths() {
@@ -9,8 +10,15 @@ export async function getStaticPaths() {
 }
 
 const { tag } = Astro.params;
+const jsonld = [
+	breadcrumbs([
+		{ name: t('en', 'nav.home'), url: new URL('/', Astro.site).href },
+		{ name: t('en', 'nav.blog'), url: new URL('/blog', Astro.site).href },
+		{ name: tag, url: new URL(tagHref('en', tag), Astro.site).href },
+	]),
+];
 ---
 
-<BaseLayout title={`${t('en', 'blog.tagTitle').replace('{tag}', tag)} · kevocodes`} description={t('en', 'blog.description')} langs={['en']}>
+<BaseLayout title={`${t('en', 'blog.tagTitle').replace('{tag}', tag)} · kevocodes`} description={t('en', 'blog.description')} langs={['en']} jsonld={jsonld}>
 	<BlogIndexPage lang="en" tag={tag} />
 </BaseLayout>

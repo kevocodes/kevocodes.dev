@@ -5,6 +5,7 @@ import Callout from './Callout.astro';
 import EndMark from './EndMark.astro';
 import { formatDate, getPosts, getTranslations, neighbors, postHref, readingMinutes, slugOf, tagHref } from '../lib/blog';
 import { t, type Lang } from '../i18n/ui';
+import { blogPosting, breadcrumbs } from '../lib/jsonld';
 
 const { lang, slug } = Astro.props as { lang: Lang; slug: string };
 const posts = await getPosts(lang);
@@ -15,9 +16,19 @@ const { newer, older } = neighbors(posts, slug);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const minutes = readingMinutes(post.body);
 const { title, description, pubDate, updatedDate, tags } = post.data;
+const path = postHref(lang, slug);
+const url = new URL(path, Astro.site).href;
+const jsonld = [
+	blogPosting({ url, title, description, datePublished: pubDate, dateModified: updatedDate, lang, image: new URL(`/og/${lang}/${slug}.png`, Astro.site).href, tags }),
+	breadcrumbs([
+		{ name: t(lang, 'nav.home'), url: new URL(lang === 'es' ? '/es' : '/', Astro.site).href },
+		{ name: t(lang, 'nav.blog'), url: new URL(lang === 'es' ? '/es/blog' : '/blog', Astro.site).href },
+		{ name: title, url },
+	]),
+];
 ---
 
-<BaseLayout title={`${title} · kevocodes`} description={description} langs={langs} image={`/og/${lang}/${slug}.png`}>
+<BaseLayout title={`${title} · kevocodes`} description={description} langs={langs} image={`/og/${lang}/${slug}.png`} jsonld={jsonld} markdown={`${path}.md`}>
 	<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
 	<div class="post-layout">
@@ -68,6 +79,8 @@ const { title, description, pubDate, updatedDate, tags } = post.data;
 			)
 		}
 	</div>
+
+	<p class="md-link" data-pagefind-ignore><a href={`${path}.md`} type="text/markdown">{t(lang, 'post.markdown')}</a></p>
 
 	<!-- Slot for what follows the end mark: newsletter CTA (T4), comments (T5). -->
 	<div class="after-end-mark"><slot name="after-end-mark" /></div>
@@ -338,6 +351,10 @@ const { title, description, pubDate, updatedDate, tags } = post.data;
 		color: var(--link);
 	}
 
+	.md-link {
+		margin: var(--space-6) 0 0;
+		font-size: 0.875rem;
+	}
 	.after-end-mark:empty {
 		display: none;
 	}

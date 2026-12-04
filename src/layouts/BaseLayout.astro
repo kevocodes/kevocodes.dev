@@ -10,9 +10,11 @@ interface Props {
 	langs?: Lang[];
 	/** Path or URL of the social image; defaults to the site card. */
 	image?: string;
+	jsonld?: Record<string, unknown>[];
+	markdown?: string;
 }
 
-const { title, description, langs = ['en', 'es'], image } = Astro.props;
+const { title, description, langs = ['en', 'es'], image, jsonld, markdown } = Astro.props;
 const lang = langFromUrl(Astro.url);
 ---
 
@@ -25,7 +27,7 @@ const lang = langFromUrl(Astro.url);
 				if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 			} catch (e) {}
 		</script>
-		<BaseHead title={title} description={description} langs={langs} image={image} />
+		<BaseHead title={title} description={description} langs={langs} image={image} jsonld={jsonld} markdown={markdown} />
 	</head>
 	<body>
 		<a class="skip" href="#main">{t(lang, 'skip')}</a>

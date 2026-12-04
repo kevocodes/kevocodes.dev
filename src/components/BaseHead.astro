@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
-import { langFromUrl, localizePath, type Lang } from '../i18n/ui';
+import { langFromUrl, localizePath, t, type Lang } from '../i18n/ui';
+import { graphJson, person, website } from '../lib/jsonld';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -11,13 +12,18 @@ interface Props {
 	langs?: Lang[];
 	/** Path or URL of the social image; defaults to the site card. */
 	image?: string;
+	/** Extra JSON-LD nodes (BlogPosting, BreadcrumbList) added to the page graph. */
+	jsonld?: Record<string, unknown>[];
+	/** Path of the raw Markdown twin of this page. */
+	markdown?: string;
 }
 
-const { title, description, langs = ['en', 'es'], image = '/og/default.png' } = Astro.props;
+const { title, description, langs = ['en', 'es'], image = '/og/default.png', jsonld = [], markdown } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const alternates = langs.map((l) => ({ lang: l, href: new URL(localizePath(Astro.url.pathname, l), Astro.site) }));
 const ogImage = new URL(image, Astro.site);
+const graph = graphJson([person(t('en', 'site.description')), website(lang), ...jsonld]);
 const xDefault = langs.includes('en') ? new URL(localizePath(Astro.url.pathname, 'en'), Astro.site) : canonical;
 ---
 
@@ -36,6 +42,8 @@ const xDefault = langs.includes('en') ? new URL(localizePath(Astro.url.pathname,
 <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
 <link rel="alternate" type="application/rss+xml" title="kevocodes" href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'} />
+{markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+<script type="application/ld+json" set:html={graph} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <meta property="og:site_name" content="kevocodes" />
