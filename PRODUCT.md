@@ -45,6 +45,7 @@ A software engineer who builds whole products, frontend to infrastructure and AI
 - Name always lowercase: "kevocodes". Logo files in `src/assets/brand/`; never retype the logo in a font.
 - Bio, used verbatim: "Software engineer · Full stack & AI" (Spanish pages: "Software engineer · Full stack e IA"). Changed 2026-12-04; the previous AI-only bio felt too narrow to the owner.
 - Long description (EN): "I build software products end to end: frontend, backend, infrastructure and AI. What I enjoy most is taking a messy problem, turning it into something that holds up in production, and explaining what I learned along the way."
+- Engineering stance, the owner's own words (LinkedIn and his talk "Del caos a la decisión"): "AI doesn't replace engineering; it makes it more demanding." Concepts and judgment over frameworks.
 - Design system source of truth: the kevocodes-brand repository (`design-system/project/README.md`). It defines the colour tokens, the Sora and JetBrains Mono typography, and the pixel-square motif.
 - Personality: pragmatic, precise, approachable, curious. Never cold, corporate or hype.
 - No tagline yet, on purpose: do not invent one.
