@@ -996,28 +996,26 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		.lead.rv:not(.on) .w {
 			color: color-mix(in srgb, var(--ink) 30%, transparent);
 		}
-		/* Each trajectory entry gets a route tick and a lit date as the head goes by. */
-		.entry.rv {
-			position: relative;
-		}
-		.entry.rv::before {
-			content: '';
-			position: absolute;
-			inset: 0 auto 0 0;
-			width: 3px;
-			background: var(--pixel);
-			scale: 1 0;
-			transform-origin: top;
-			transition: scale var(--dur-3) var(--ease-out);
-		}
-		.entry.rv.on::before {
-			scale: 1 1;
-		}
+		/* As the route head passes an entry, a brand pixel lands next to its date and the date lights. */
 		.entry.rv .when {
 			transition: color var(--dur-3) var(--ease-out);
 		}
+		.entry.rv .when::before {
+			content: '';
+			display: inline-block;
+			width: 8px;
+			height: 8px;
+			margin-right: 10px;
+			vertical-align: 0.05em;
+			background: var(--pixel);
+			scale: 0;
+			transition: scale var(--dur-2) cubic-bezier(0.34, 1.56, 0.64, 1);
+		}
 		.entry.rv.on .when {
 			color: var(--link);
+		}
+		.entry.rv.on .when::before {
+			scale: 1;
 		}
 	}
 	@keyframes settle {
