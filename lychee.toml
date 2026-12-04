@@ -1,0 +1,10 @@
+# Internal links resolve against dist/ (--root-dir dist in CI).
+include_fragments = true
+max_retries = 3
+retry_wait_time = 5
+timeout = 20
+# 429 rate limit, 999 LinkedIn bot block
+accept = ["200..=299", "429", "999"]
+# site is not live during PR checks; canonical/hreflang/OG point at it
+exclude = ["^https://kevocodes\\.dev", "localhost", "127\\.0\\.0\\.1"]
+exclude_all_private = true
