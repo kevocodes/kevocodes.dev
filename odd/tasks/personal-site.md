@@ -18,7 +18,7 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 
 ## Tasks
 
-- [ ] T1 (S1, S3, S6) Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Route: inline.
+- [~] T1 (S1, S3, S6) Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
 - [ ] T2 (S1, S2, S3) Content pipeline: MDX collections paired by translation, Shiki brand theme, RSS, sitemap + hreflang, Pagefind, OG images. Route: inline.
 - [ ] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
 - [ ] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
@@ -33,3 +33,22 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - L2 User picked bilingual: "Bilingue".
 - L3 Architecture proposed (Astro, MDX, Listmonk + Resend, Umami, Pagefind, giscus, Dokploy). The user did not object; Astro chosen over Next.js for a content site.
 - L4 Skills reviewed. Taste and Hallmark rejected: they overlap and impose their own aesthetic. Emil Kowalski installed (web skills only, Markdown). Impeccable was paused because its launcher downloads and runs a binary; the user approved after seeing the trade-off ("Dale, instalalo"). The user already had the engine 0.1.11; the skill needs 0.1.35, which downloads on first run, checksum-verified.
+- L5 PRODUCT.md written (Impeccable init). Reader: "Both, equally" (AI builders in English, Spanish-speaking devs learning AI engineering).
+- L6 Shape brief confirmed by the user ("demosle"):
+  - Shared frame:
+    - Header: small wordmark on the left; Blog, Talks, About and Newsletter; an ES/EN switcher that goes to the same page in the other language.
+    - Footer: GitHub, LinkedIn, RSS and newsletter, closing with the pixel-square end mark.
+    - Theme: light and dark follow the system, plus a manual toggle.
+    - Pixel motif: end mark, bullets, separators ("Post ■ 5 min ■ RAG") and the reading-progress bar. Never loose decoration.
+  - Pages:
+    - Home: bio, the demo-to-production paragraph, latest posts, then the newsletter form. No photo, no tagline, no "hire me".
+    - Blog: list by date, tag filter, Pagefind search, RSS link.
+    - Post: title, date, reading time, tags; sticky TOC on wide screens; code with filename and a copy button; callouts; end mark; newsletter after the content; prev/next; comments; a "Read as Markdown" link.
+    - About: what I do, right now, ask me about, stack, contact. No CV, nothing job-related.
+    - Talks: title, event, date, slides, video.
+    - Newsletter: what you get, the form, language choice, and the states pending confirmation, confirmed, already subscribed and error.
+    - 404: bilingual, with a way back.
+  - States: launch with at least one post; a post with no translation hides the language switcher.
+  - Not wanted: face as protagonist, gradients, 3D, invented tagline, stock-image card grids, an animation on every section.
+  - Needed from the user: talk title, event, date, slides and video.
+- L7 Impeccable's concept tournament was skipped: the visual world is the established kevocodes-brand system, and Read surfaces build code-led. Craft floor, detect and shot are still used for verification.

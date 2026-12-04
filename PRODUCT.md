@@ -1,0 +1,68 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Astro 7 with MDX content collections, deployed as a Docker image on the owner's Dokploy server. Newsletter on self-hosted Listmonk with Resend as SMTP; analytics on self-hosted Umami.
+
+## Users
+
+Two audiences, weighted equally:
+
+- **AI builders (English):** developers who already ship features with LLMs and want them to hold up in production: agents, RAG, evals and observability.
+- **Spanish-speaking developers learning AI engineering (Spanish):** developers moving into the field who want clear explanations backed by real code.
+
+Readers arrive from a shared post (LinkedIn, X, Bluesky, daily.dev, dev.to), from search, or from an AI assistant that cites the site. Most arrive on a single article, not the home page.
+
+## Product Purpose
+
+kevocodes.dev is the owned home of the kevocodes personal tech brand. It holds the long-form writing, the newsletter and the talks, and every social profile points back to it. Success means readers finish posts, subscribe to the newsletter, and come back for the next one.
+
+## Positioning
+
+Writing about the part of AI engineering most people skip: taking something that works in a demo and making it hold up in production. Every post is written by someone who builds with these tools, shows the real code and admits the trade-offs.
+
+## Operating Context
+
+- Posts are written in MDX in the repository and published in English and Spanish. A post and its translation share a slug (`/blog/x` and `/es/blog/x`). Some posts may exist in one language only.
+- Each post is reshared to LinkedIn, X, Bluesky, dev.to and daily.dev with a link back to the canonical URL.
+- AI assistants and crawlers are a first-class reader: every post is also available as Markdown, and the site publishes llms.txt.
+
+## Capabilities and Constraints
+
+- Pages: home, blog index, post, about, talks, newsletter, 404, in both languages.
+- Newsletter: double opt-in, one list per language.
+- Constraints: fast on slow connections, works without JavaScript for reading, accessible (WCAG 2.2 AA).
+- Undecided: whether posts get comments (giscus is planned), and the newsletter cadence.
+
+## Brand Commitments
+
+- Name always lowercase: "kevocodes". Logo files in `src/assets/brand/`; never retype the logo in a font.
+- Bio, used verbatim: "Software engineer · AI Agents, LLMs and RAG".
+- Design system source of truth: the kevocodes-brand repository (`design-system/project/README.md`). It defines the colour tokens, the Sora and JetBrains Mono typography, and the pixel-square motif.
+- Personality: pragmatic, precise, approachable, curious. Never cold, corporate or hype.
+- No tagline yet, on purpose: do not invent one.
+- The brand is about the craft, never about a job, an employer or a job search. The owner's face is never the protagonist.
+- Only actively used networks are linked: GitHub and LinkedIn today.
+
+## Evidence on Hand
+
+- Intro copy from the GitHub profile README: the demo-to-production paragraph and "When something finally clicks, I like explaining it to others."
+- One past talk about why no change should reach production without going through controls. Title, event, date, slides and video are not yet provided: do not invent them.
+- No published posts and no subscribers yet. Do not fabricate posts, testimonials, subscriber counts or metrics.
+
+## Product Principles
+
+1. The article is the product: every page exists to get a reader into, through, or back to a post.
+2. Owned over rented: the site, the subscriber list and the analytics live on the owner's infrastructure.
+3. Show the real thing: real code, real numbers, real trade-offs; no filler, no hype.
+4. One brand, two languages: both languages get the same quality, and neither reads as a translation afterthought.
+
+## Accessibility & Inclusion
+
+WCAG 2.2 AA. Readable without JavaScript. Respects `prefers-reduced-motion` and `prefers-color-scheme`.
