@@ -13,8 +13,10 @@ services:
       TRACKER_SCRIPT_NAME: ping.js
       COLLECT_API_ENDPOINT: /api/ping
       DISABLE_TELEMETRY: '1'
+      # Next.js binds to $HOSTNAME; Docker sets it to the container id, so pin it.
+      HOSTNAME: 0.0.0.0
     healthcheck:
-      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/api/heartbeat || exit 1']
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/api/heartbeat || exit 1']
       interval: 10s
       timeout: 5s
       retries: 6
