@@ -14,8 +14,8 @@ const projects = await getProjects(lang);
 {
 	projects.length ? (
 		<ul class="grid">
-			{projects.map((p) => (
-				<li class="card">
+			{projects.map((p, i) => (
+				<li class="card" data-rv style={`--k:${i % 2}`}>
 					<a href={projectHref(lang, slugOf(p.id))}>
 						<span class="card-title">{p.data.title}</span>
 						<span class="card-text">{p.data.summary}</span>
@@ -29,11 +29,18 @@ const projects = await getProjects(lang);
 			))}
 		</ul>
 	) : (
-		<p class="empty">{t(lang, 'projects.empty')}</p>
+		<p class="none" data-rv>{t(lang, 'projects.empty')}</p>
 	)
 }
 
 <style>
+	.none {
+		margin: 0;
+		font-size: clamp(1.5rem, calc(var(--cell) * 0.7), 2.75rem);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+	}
 	.grid {
 		list-style: none;
 		margin: 0;

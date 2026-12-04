@@ -27,7 +27,7 @@ Branch: feat/site (fast-forward main, deploy through Dokploy) · Delivery: ask-o
 - [x] T4 (S4) Talks with its empty state. Route: inline.
 - [x] T5 (S5) Newsletter page and its confirmation page. Route: inline.
 - [x] T6 (S6) 404 page. Route: inline.
-- [ ] T7 (S8) Projects index and project page. Route: inline.
+- [x] T7 (S8) Projects index and project page. Route: inline.
 
 Route evidence: one parent session, units of one component each, sequential; no writer trigger applies (no parallel units launched together, no context backstop yet).
 
@@ -43,3 +43,4 @@ Route evidence: one parent session, units of one component each, sequential; no 
 - L8 T4 done: Talks has a lede, an empty state drawn as a blank title slide (12×7 cells on wide screens, 4:3 on phones) with a pulsing corner pixel, and an invite ("Organizing an event?") that ends in the blue mail block the route fills. The empty ghost rows are gone. No talks were invented.
 - L9 T5 done: both newsletter form variants are the blue block (route end). On the page the form comes first, with language cells restyled for the lit block, then "What you get" as three numbered cells. The confirmation page routes into its action. motion.ts draws the whole route on open when the end block is already on screen (home unaffected: verified close-mail not arrived at top).
 - L10 T6 done: 404 renders per request (prerender = false) and speaks the language of the missing URL; verified on the production build (/es/nada → es, /nothing → en, both 404 + noindex). The title ends in an empty slot; the pixel lies rotated off the lattice in a 6×3 patch and snaps into a cell when the way home is hovered or focused. Fixed text vanishing on hover before the route arrives (404, Talks, and the existing home contact cell). The route draws on open when the end block is within 95% of the first screen.
+- L11 T7 done: project cards reveal in pairs, the empty projects text is set big, and on a project page the route turns into the end mark (EndMark routeEnd). All tasks done; check 0 errors, 29 tests pass, build ok. Verified at 390 and 1440.

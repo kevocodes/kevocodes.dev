@@ -1,4 +1,13 @@
-<span class="end-mark" aria-hidden="true"></span>
+---
+interface Props {
+	/** Make the end mark the block the route line turns into. */
+	routeEnd?: boolean;
+}
+
+const { routeEnd = false } = Astro.props;
+---
+
+<span class="end-mark" aria-hidden="true" data-route-end={routeEnd ? '' : undefined}></span>
 
 <style>
 	/* The last lit cell: the article is read to the end. One whole cell, inset 1px. */
