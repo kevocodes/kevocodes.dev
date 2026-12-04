@@ -107,11 +107,11 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	</section>
 
 	<section class="trajectory cells" aria-labelledby="trajectory-title" style={trajRows}>
-		<h2 id="trajectory-title">{t(lang, 'home.trajectory')}</h2>
+		<h2 id="trajectory-title" data-rv>{t(lang, 'home.trajectory')}</h2>
 		<ol class="ledger">
 			{
 				roles.map((e) => (
-					<li class:list={['entry', { current: e.end === null }]}>
+					<li class:list={['entry', { current: e.end === null }]} data-rv>
 						<p class="when">{years(e)}</p>
 						<p class="role">
 							{e.role[lang]} <span class="at">· {e.company[lang]}</span>
@@ -121,7 +121,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 				))
 			}
 		</ol>
-		<p class="degree">
+		<p class="degree" data-rv>
 			<span class="degree-name">{education.degree[lang]}</span> · {education.school} · {education.year}
 		</p>
 	</section>
@@ -129,10 +129,10 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	{
 		projects.length > 0 && (
 			<section class="work cells" aria-labelledby="work-title" style={workRows}>
-				<h2 id="work-title">{t(lang, 'home.work')}</h2>
+				<h2 id="work-title" data-rv>{t(lang, 'home.work')}</h2>
 				<ul class="card-list">
-					{projects.map((p) => (
-						<li class="card">
+					{projects.map((p, k) => (
+						<li class="card" data-rv style={`--k:${k % 2}`}>
 							<a href={projectHref(lang, projectSlug(p.id))}>
 								<span class="card-title">{p.data.title}</span>
 								<span class="card-text">{p.data.summary}</span>
@@ -145,7 +145,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 						</li>
 					))}
 				</ul>
-				<a class="more" href={projectsHref(lang)}>
+				<a class="more" data-rv href={projectsHref(lang)}>
 					{t(lang, 'projects.all')}
 					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 				</a>
@@ -154,18 +154,18 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	}
 
 	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')}>
-		<p class="lead">
+		<p class="lead" data-rv>
 			{t(lang, 'home.stance.lead').split(' ').map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}
 		</p>
-		<p class="rest">{t(lang, 'home.stance.rest')}</p>
+		<p class="rest" data-rv style="--k:1">{t(lang, 'home.stance.rest')}</p>
 	</section>
 
 	<section class="writing cells" aria-labelledby="writing-title" style={writingRows}>
-		<h2 id="writing-title">{t(lang, 'home.latest')}</h2>
+		<h2 id="writing-title" data-rv>{t(lang, 'home.latest')}</h2>
 		<ul class="card-list">
 			{
-				posts.map((p) => (
-					<li class="card">
+				posts.map((p, k) => (
+					<li class="card" data-rv style={`--k:${k % 2}`}>
 						<a href={postHref(lang, slugOf(p.id))}>
 							<span class="card-title">{p.data.title}</span>
 							<span class="card-text">{p.data.description}</span>
@@ -179,13 +179,13 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			}
 			{
 				posts.length === 0 && (
-					<li class="card card-empty">
+					<li class="card card-empty" data-rv>
 						<p class="card-text">{t(lang, 'home.empty')}</p>
 					</li>
 				)
 			}
 			{showNews && (
-			<li class="card card-news">
+			<li class="card card-news" data-rv style="--k:1">
 				<a href={localizePath('/newsletter', lang)} data-umami-event="home-newsletter">
 					<span class="card-title">{t(lang, 'newsletter.cta.title')}</span>
 					<span class="card-text">{t(lang, 'newsletter.description')}</span>
@@ -197,7 +197,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		</ul>
 		{
 			posts.length > 0 && (
-				<a class="more" href={localizePath('/blog', lang)}>
+				<a class="more" data-rv href={localizePath('/blog', lang)}>
 					{t(lang, 'home.allPosts')}
 					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 				</a>
@@ -206,8 +206,8 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	</section>
 
 	<section class="close cells" id="contact" aria-labelledby="close-title">
-		<h2 id="close-title">{t(lang, 'home.close')}</h2>
-		<p class="close-note">{t(lang, 'home.close.note')}</p>
+		<h2 id="close-title" data-rv>{t(lang, 'home.close')}</h2>
+		<p class="close-note" data-rv>{t(lang, 'home.close.note')}</p>
 		<a class="close-mail" href={`mailto:${email}`} data-umami-event="contact-email" data-umami-event-from="close">
 			{email}
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
@@ -216,15 +216,30 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 </div>
 
 <script>
-	// The stance lights once it is well inside the viewport.
-	const lead = document.querySelector<HTMLElement>('.stance .lead');
-	if (lead && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-		lead.classList.add('dim');
-		new IntersectionObserver(([e], io) => {
-			if (!e.isIntersecting) return;
-			lead.classList.remove('dim');
-			io.disconnect();
-		}, { rootMargin: '0px 0px -35% 0px' }).observe(lead);
+	// Scroll motion that replays both ways: .in near the bottom of the screen, .on at the route head's line.
+	const rv = [...document.querySelectorAll<HTMLElement>('[data-rv]')];
+	if (rv.length && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+		for (const el of rv) el.classList.add('rv');
+		let queued = false;
+		const update = () => {
+			queued = false;
+			const h = innerHeight;
+			// At the very bottom nothing can scroll up to the line, so everything visible counts as reached.
+			const end = scrollY + h >= document.documentElement.scrollHeight - 2;
+			for (const el of rv) {
+				const top = el.getBoundingClientRect().top;
+				el.classList.toggle('in', top < h * 0.9);
+				el.classList.toggle('on', top < (end ? h : h * 0.55));
+			}
+		};
+		addEventListener('scroll', () => {
+			if (!queued) {
+				queued = true;
+				requestAnimationFrame(update);
+			}
+		}, { passive: true });
+		addEventListener('resize', update);
+		update();
 	}
 
 	// The route: a lattice line that leaves the logo square, runs down the gutter cell by cell as you read,
@@ -945,27 +960,64 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			--i: 3;
 		}
 	}
-	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) {
-			/* Each block rises as it enters the viewport. The contact cell stays put: the route measures it. */
-			.home > section:not(.hero) > :not(.close-mail) {
-				animation: rise linear both;
-				animation-timeline: view();
-				animation-range: entry 0% entry 40%;
-			}
-		}
-	}
+	/* Scroll motion, both ways. The script adds .rv, then .in near the bottom of the screen
+	   and .on at the route head's line; scrolling back up removes them, so everything replays.
+	   Without the script (or with reduced motion) nothing is hidden. */
 	@media (prefers-reduced-motion: no-preference) {
-		/* The stance lights word by word once it is in view. The script adds .dim; without it the words are lit. */
-		.home > section.stance > .lead {
-			animation: none;
+		.rv {
+			transition:
+				opacity var(--dur-3) var(--ease-out),
+				translate var(--dur-3) var(--ease-out),
+				clip-path var(--dur-3) var(--ease-out);
+			transition-delay: calc(var(--k, 0) * 90ms);
 		}
-		.lead .w {
+		.rv:not(.in) {
+			opacity: 0;
+			translate: 0 28px;
+		}
+		/* Headings wipe in from the left when the route reaches them. */
+		h2.rv {
+			clip-path: inset(0 0 0 0);
+		}
+		h2.rv:not(.on) {
+			opacity: 1;
+			translate: -12px 0;
+			clip-path: inset(0 100% 0 0);
+		}
+		/* The stance lights word by word as the route passes it. */
+		.lead.rv:not(.in) {
+			opacity: 1;
+			translate: none;
+		}
+		.lead.rv .w {
 			transition: color var(--dur-3) var(--ease-out);
-			transition-delay: calc(var(--i) * 70ms);
+			transition-delay: calc(var(--i) * 60ms);
 		}
-		.lead.dim .w {
+		.lead.rv:not(.on) .w {
 			color: color-mix(in srgb, var(--ink) 30%, transparent);
+		}
+		/* Each trajectory entry gets a route tick and a lit date as the head goes by. */
+		.entry.rv {
+			position: relative;
+		}
+		.entry.rv::before {
+			content: '';
+			position: absolute;
+			inset: 0 auto 0 0;
+			width: 3px;
+			background: var(--pixel);
+			scale: 1 0;
+			transform-origin: top;
+			transition: scale var(--dur-3) var(--ease-out);
+		}
+		.entry.rv.on::before {
+			scale: 1 1;
+		}
+		.entry.rv .when {
+			transition: color var(--dur-3) var(--ease-out);
+		}
+		.entry.rv.on .when {
+			color: var(--link);
 		}
 	}
 	@keyframes settle {
