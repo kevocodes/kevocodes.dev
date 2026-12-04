@@ -5,16 +5,18 @@ import { t, type Lang } from '../i18n/ui';
 const { lang } = Astro.props as { lang: Lang };
 const sorted = [...talks].sort((a, b) => b.date.localeCompare(a.date));
 const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const email = 'kevocodes@outlook.com';
 ---
 
 <header class="page-head">
 	<h1>{t(lang, 'talks.title')}<span class="sq" aria-hidden="true"></span></h1>
+	<p class="lede">{t(lang, 'talks.description')}</p>
 </header>
 {
 	sorted.length ? (
 		<ul class="talks">
 			{sorted.map((talk) => (
-				<li>
+				<li data-rv>
 					<time class="data" datetime={talk.date}>{fmt.format(new Date(talk.date))}</time>
 					<div>
 						<h2>{talk.title}</h2>
@@ -30,14 +32,22 @@ const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', time
 			))}
 		</ul>
 	) : (
-		<div class="none">
-			<div class="ghosts" aria-hidden="true">
-				<span></span><span></span><span></span><span></span><span></span><span></span>
-			</div>
-			<p class="empty">{t(lang, 'talks.empty')}</p>
-		</div>
+		<figure class="slide" data-rv>
+			<span class="slide-label" aria-hidden="true">{t(lang, 'talks.slide')}</span>
+			<figcaption>{t(lang, 'talks.empty')}</figcaption>
+			<span class="slide-sq" aria-hidden="true" />
+		</figure>
 	)
 }
+
+<section class="invite" aria-labelledby="invite-title">
+	<h2 id="invite-title" data-rv>{t(lang, 'talks.invite.title')}</h2>
+	<p data-rv style="--k:1">{t(lang, 'talks.invite.body')}</p>
+	<a class="mail" href={`mailto:${email}`} data-route-end data-umami-event="contact-email" data-umami-event-from="talks">
+		{email}
+		<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+	</a>
+</section>
 
 <style>
 	.talks {
@@ -47,43 +57,134 @@ const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', time
 		max-width: none;
 		border-top: 1px solid var(--line);
 	}
-	.talks li {
+	.talks > li {
 		display: grid;
 		gap: var(--space-2) var(--space-6);
 		padding-block: calc(var(--cell) * 0.4);
 		border-bottom: 1px solid var(--line);
 	}
 	@media (min-width: 40rem) {
-		.talks li {
+		.talks > li {
 			grid-template-columns: calc(var(--cell) * 4) minmax(0, 1fr);
 		}
 	}
 	.talks h2 {
 		margin: 0 0 var(--space-1);
-		padding: 0;
-		border: 0;
-		font-size: 1.25rem;
-		line-height: 1.3;
+		font-size: clamp(1.25rem, calc(var(--cell) * 0.45), 1.75rem);
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
 	}
 	.talks .chips {
 		margin-top: var(--space-3);
 	}
 
-	/* Nothing yet: the empty rows of the list, unlit. */
-	.none {
+	/* Nothing yet: a blank title slide, 16:9, its corner pixel waiting. */
+	.slide {
+		position: relative;
 		max-width: none;
-	}
-	.ghosts {
-		display: grid;
-		grid-auto-rows: var(--cell);
-		grid-template-columns: calc(var(--cell) * 4) minmax(0, 1fr);
-	}
-	.ghosts span {
-		margin: 1px 0 0 1px;
+		aspect-ratio: 16 / 9;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		padding: calc(var(--cell) * 0.6);
+		background: var(--surface-raised);
 		box-shadow: inset 0 0 0 1px var(--line);
 	}
-	.none .empty {
-		margin: var(--cell) 0 0;
+	@media (max-width: 699px) {
+		.slide {
+			aspect-ratio: 4 / 3;
+		}
+	}
+	/* Wider screens: a slide of 12 by 7 cells, close to 16:9 and snapped to the lattice. */
+	@media (min-width: 700px) {
+		.slide {
+			aspect-ratio: auto;
+			width: calc(var(--cell) * 12);
+			height: calc(var(--cell) * 7);
+		}
+	}
+	.slide-label {
+		position: absolute;
+		top: calc(var(--cell) * 0.4);
+		left: calc(var(--cell) * 0.6);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.slide figcaption {
+		max-width: 22ch;
+		font-size: clamp(1.375rem, calc(var(--cell) * 0.6), 2.5rem);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	.slide-sq {
+		position: absolute;
+		right: calc(var(--cell) * 0.6);
+		bottom: calc(var(--cell) * 0.6);
+		width: calc(var(--cell) * 0.5);
+		height: calc(var(--cell) * 0.5);
+		background: var(--pixel);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.slide-sq {
+			animation: pulse 2.4s var(--ease-in-out) infinite;
+		}
+	}
+	@keyframes pulse {
+		50% {
+			scale: 0.6;
+		}
+	}
+
+	/* The invitation ends in the blue mail block, which fills when the route arrives. */
+	.invite {
+		max-width: none;
+		margin-top: calc(var(--cell) * 2);
+	}
+	.invite h2 {
+		margin: 0 0 var(--space-3);
+		font-size: clamp(1.75rem, calc(var(--cell) * 0.8), 3rem);
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.04em;
+	}
+	.invite p {
 		max-width: var(--measure);
+		color: var(--ink-muted);
+	}
+	.mail {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: calc(var(--cell) * 2);
+		margin-top: calc(var(--cell) * 0.5);
+		padding-inline: calc(var(--cell) * 0.4);
+		background: linear-gradient(var(--pixel), var(--pixel)) no-repeat left / 100% 100%;
+		color: var(--on-pixel);
+		font-family: var(--font-mono);
+		font-size: clamp(0.875rem, calc(var(--cell) * 0.36), 1.375rem);
+		text-decoration: none;
+	}
+	.mail:hover {
+		background-color: var(--ink);
+		background-size: 0% 100%;
+		color: var(--surface);
+	}
+	:global(.route-on) .mail:not(.arrived) {
+		background-size: 0% 100%;
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.mail {
+			transition:
+				background-size var(--dur-3) var(--ease-out),
+				background-color var(--dur-2) var(--ease-out),
+				color var(--dur-3) var(--ease-out),
+				box-shadow var(--dur-3) var(--ease-out);
+		}
 	}
 </style>

@@ -24,7 +24,7 @@ Branch: feat/site (fast-forward main, deploy through Dokploy) · Delivery: ask-o
 - [x] T1 (S7) RSS: /rss and /es/rss pages in the new system, footer and blog links point there, and the raw feeds get a CSS stylesheet (XSLT is gone from Chrome 158). Route: inline.
 - [x] T2 (S2) Shared inner-page system: page hero, route line, reveals. Route: inline. Commit cb6cc66.
 - [x] T3 (S3, S4) Blog index with its empty state, plus the post page. Route: inline.
-- [ ] T4 (S4) Talks with its empty state. Route: inline.
+- [x] T4 (S4) Talks with its empty state. Route: inline.
 - [ ] T5 (S5) Newsletter page and its confirmation page. Route: inline.
 - [ ] T6 (S6) 404 page. Route: inline.
 - [ ] T7 (S8) Projects index and project page. Route: inline.
@@ -40,3 +40,4 @@ Route evidence: one parent session, units of one component each, sequential; no 
 - L5 (2026-12-04) User mid-task: "Quitale el (pdf)" (CV link). Done in 6c2733b and deployed.
 - L6 T2 done: lib/motion.ts holds reveal() and route(); the home uses route() with unchanged geometry (verified by path and arrival at 1440 and 390). Inner titles are 1.7 cells on a 2-cell line and end in .sq. Posts and projects use .page-head.long.
 - L7 T3 done: the newsletter CTA is a blue block marked data-route-end; on a page with a route it waits as an outline and fills when the route arrives. Blog index has a lede, rows with a pixel that lands by the date, and always ends in the subscribe block. Empty state: a "// drafting" line with a blinking pixel cursor plus the existing empty copy, set big. Search is hidden when there are no posts. Pages that scroll less than 160px draw the whole route on open. Verified on the production build (empty) and in dev (fixture), at 390 and 1440, light and dark.
+- L8 T4 done: Talks has a lede, an empty state drawn as a blank title slide (12×7 cells on wide screens, 4:3 on phones) with a pulsing corner pixel, and an invite ("Organizing an event?") that ends in the blue mail block the route fills. The empty ghost rows are gone. No talks were invented.
