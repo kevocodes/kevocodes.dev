@@ -1,0 +1,26 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import { langFromUrl, t, type Lang } from '../i18n/ui';
+
+interface Props {
+	title: string;
+	description: string;
+	langs?: Lang[];
+}
+
+const { title, description, langs } = Astro.props;
+const lang = langFromUrl(Astro.url);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<BaseHead title={title} description={description} langs={langs} />
+	</head>
+	<body>
+		<a class="skip" href="#main">{t(lang, 'skip')}</a>
+		<main id="main">
+			<slot />
+		</main>
+	</body>
+</html>

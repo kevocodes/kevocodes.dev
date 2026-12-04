@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t } from '../i18n/ui';
+---
+
+<BaseLayout title={`${t('en', 'notfound.title')} · kevocodes`} description={t('en', 'notfound.body')} langs={['en']}>
+	<h1>{t('en', 'notfound.title')}</h1>
+	<p>{t('en', 'notfound.body')}</p>
+	<p><a href="/">{t('en', 'notfound.home')}</a></p>
+</BaseLayout>

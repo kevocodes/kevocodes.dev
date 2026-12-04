@@ -1,0 +1,46 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	color-scheme: light dark;
+	background: var(--surface);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 100%;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.625;
+	text-rendering: optimizeLegibility;
+}
+
+a {
+	color: var(--link);
+}
+
+:focus-visible {
+	outline: 2px solid var(--pixel);
+	outline-offset: 2px;
+}
+
+.skip {
+	position: absolute;
+	left: var(--space-4);
+	top: -100px;
+}
+
+.skip:focus {
+	top: var(--space-4);
+}
+
+code,
+kbd,
+pre {
+	font-family: var(--font-mono);
+}

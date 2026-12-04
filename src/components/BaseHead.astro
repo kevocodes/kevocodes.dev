@@ -1,0 +1,46 @@
+---
+import { Font } from 'astro:assets';
+import { langFromUrl, localizePath, type Lang } from '../i18n/ui';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	/** Languages this page exists in. Defaults to both. */
+	langs?: Lang[];
+}
+
+const { title, description, langs = ['en', 'es'] } = Astro.props;
+const lang = langFromUrl(Astro.url);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = langs.map((l) => ({ lang: l, href: new URL(localizePath(Astro.url.pathname, l), Astro.site) }));
+const xDefault = langs.includes('en') ? new URL(localizePath(Astro.url.pathname, 'en'), Astro.site) : canonical;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{alternates.length > 1 && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+{alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:site_name" content="kevocodes" />
+<meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta name="twitter:card" content="summary_large_image" />
+
+<Font cssVariable="--font-sora" preload />
+<Font cssVariable="--font-jetbrains" />
+<meta name="generator" content={Astro.generator} />
