@@ -1,4 +1,5 @@
 ---
+import NewsletterForm from './NewsletterForm.astro';
 import PostList from './PostList.astro';
 import { getPosts } from '../lib/blog';
 import { localizePath, t, type Lang } from '../i18n/ui';
@@ -21,3 +22,5 @@ const posts = (await getPosts(lang)).slice(0, 5);
 		<p class="empty">{t(lang, 'home.empty')}</p>
 	)
 }
+
+<NewsletterForm lang={lang} />

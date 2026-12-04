@@ -1,0 +1,17 @@
+---
+import NewsletterForm from './NewsletterForm.astro';
+import { t, type Lang } from '../i18n/ui';
+import { statusFromQuery } from '../lib/subscribe';
+
+const { lang } = Astro.props as { lang: Lang };
+const status = statusFromQuery(Astro.url.searchParams.get('status'));
+const get = ['newsletter.get.1', 'newsletter.get.2', 'newsletter.get.3'] as const;
+---
+
+<h1>{t(lang, 'newsletter.title')}</h1>
+<p class="lede">{t(lang, 'newsletter.description')}</p>
+
+<h2>{t(lang, 'newsletter.get')}</h2>
+<ul class="pixels">{get.map((k) => <li>{t(lang, k)}</li>)}</ul>
+
+<NewsletterForm lang={lang} variant="page" status={status} />

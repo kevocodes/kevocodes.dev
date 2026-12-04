@@ -1,10 +1,20 @@
 // @ts-check
 import mdx from '@astrojs/mdx';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 
 export default defineConfig({
 	site: 'https://kevocodes.dev',
+	// Static by default; only /api/subscribe and the newsletter pages opt out with `prerender = false`.
+	adapter: node({ mode: 'standalone' }),
+	env: {
+		schema: {
+			LISTMONK_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+			LISTMONK_LIST_EN: envField.string({ context: 'server', access: 'secret', optional: true }),
+			LISTMONK_LIST_ES: envField.string({ context: 'server', access: 'secret', optional: true }),
+		},
+	},
 	trailingSlash: 'never',
 	i18n: {
 		defaultLocale: 'en',
@@ -40,6 +50,8 @@ export default defineConfig({
 	integrations: [
 		mdx(),
 		sitemap({
+			// The post-confirmation landing is not a page to rank.
+			filter: (page) => !page.includes('/newsletter/confirmed'),
 			i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
 		}),
 	],

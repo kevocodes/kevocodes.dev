@@ -1,0 +1,9 @@
+---
+import { localizePath, t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<h1>{t(lang, 'newsletter.confirmed.title')}</h1>
+<p class="lede">{t(lang, 'newsletter.confirmed.body')}</p>
+<p><a href={localizePath('/blog', lang)}>{t(lang, 'newsletter.confirmed.back')}</a></p>

@@ -1,0 +1,12 @@
+---
+import NewsletterPage from '../../components/NewsletterPage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { t } from '../../i18n/ui';
+
+// On demand: the page renders the `?status=` left by the no-JS form POST, so it cannot be static.
+export const prerender = false;
+---
+
+<BaseLayout title={`${t('es', 'newsletter.title')} · kevocodes`} description={t('es', 'newsletter.description')}>
+	<NewsletterPage lang="es" />
+</BaseLayout>

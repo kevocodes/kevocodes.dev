@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Callout from './Callout.astro';
 import EndMark from './EndMark.astro';
+import NewsletterForm from './NewsletterForm.astro';
 import { formatDate, getPosts, getTranslations, neighbors, postHref, readingMinutes, slugOf, tagHref } from '../lib/blog';
 import { t, type Lang } from '../i18n/ui';
 import { blogPosting, breadcrumbs } from '../lib/jsonld';
@@ -82,8 +83,11 @@ const jsonld = [
 
 	<p class="md-link" data-pagefind-ignore><a href={`${path}.md`} type="text/markdown">{t(lang, 'post.markdown')}</a></p>
 
-	<!-- Slot for what follows the end mark: newsletter CTA (T4), comments (T5). -->
-	<div class="after-end-mark"><slot name="after-end-mark" /></div>
+	<!-- After the end mark: the newsletter CTA, then whatever a caller slots in (comments, T5). -->
+	<div class="after-end-mark" data-pagefind-ignore>
+		<NewsletterForm lang={lang} />
+		<slot name="after-end-mark" />
+	</div>
 
 	{
 		(newer || older) && (
@@ -354,9 +358,6 @@ const jsonld = [
 	.md-link {
 		margin: var(--space-6) 0 0;
 		font-size: 0.875rem;
-	}
-	.after-end-mark:empty {
-		display: none;
 	}
 	.pager {
 		display: grid;
