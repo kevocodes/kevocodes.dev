@@ -152,16 +152,10 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	}
 
 	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')}>
-		<p class="lead">{t(lang, 'home.stance.lead')}</p>
+		<p class="lead">
+			{t(lang, 'home.stance.lead').split(' ').map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}
+		</p>
 		<p class="rest">{t(lang, 'home.stance.rest')}</p>
-		<p class="tag tag-fleeting" aria-hidden="true">{t(lang, 'home.stance.fleeting')}</p>
-		<ul class="fleeting" aria-hidden="true">
-			{['jQuery', 'AngularJS', 'Backbone', 'Grunt', 'Meteor'].map((f, i) => <li style={`--d:${i}`}>{f}</li>)}
-		</ul>
-		<p class="tag tag-lasting">{t(lang, 'home.stance.lasting')}</p>
-		<ul class="lasting">
-			{(['home.stance.concepts', 'home.stance.production', 'home.stance.judgment'] as const).map((k) => <li>{t(lang, k)}</li>)}
-		</ul>
 	</section>
 
 	<section class="writing cells" aria-labelledby="writing-title" style={writingRows}>
@@ -815,86 +809,6 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		color: var(--ink-muted);
 		text-wrap: pretty;
 	}
-	/* Frameworks flicker in outlined cells; what lasts sits in solid ones. */
-	.tag {
-		grid-column: 2 / span 10;
-		align-self: end;
-		padding-bottom: 6px;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--ink-muted);
-	}
-	.tag-fleeting {
-		grid-row: 12;
-	}
-	.tag-lasting {
-		grid-row: 15;
-	}
-	.fleeting,
-	.lasting {
-		grid-column: 2 / span 10;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: subgrid;
-		grid-template-rows: var(--cell);
-	}
-	.fleeting {
-		grid-row: 13;
-	}
-	.lasting {
-		grid-row: 16;
-	}
-	.fleeting li,
-	.lasting li {
-		grid-column: span 2;
-		margin: 1px 0 0 1px;
-		display: grid;
-		place-items: center;
-		overflow: hidden;
-		white-space: nowrap;
-	}
-	.fleeting li {
-		box-shadow: inset 0 0 0 1px var(--line);
-		font-family: var(--font-mono);
-		font-size: 0.625rem;
-		color: var(--ink-muted);
-		opacity: 0.5;
-	}
-	.lasting li {
-		grid-column: span 3;
-		background: var(--ink);
-		color: var(--surface);
-		font-weight: 700;
-		font-size: 0.875rem;
-	}
-	.lasting li:last-child {
-		grid-column: span 4;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.fleeting li {
-			animation: come-and-go 7s var(--ease-in-out) infinite;
-			animation-delay: calc(var(--d) * -1.7s);
-		}
-	}
-	@keyframes come-and-go {
-		0% {
-			opacity: 1;
-		}
-		22% {
-			opacity: 0.15;
-		}
-		38% {
-			opacity: 0.7;
-		}
-		61% {
-			opacity: 0;
-		}
-		77% {
-			opacity: 0.45;
-		}
-	}
 	.stance::after {
 		content: '';
 		grid-column: 1;
@@ -1022,6 +936,28 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			}
 		}
 	}
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			/* The stance is read word by word: each word lights up as the section scrolls through. */
+			.stance {
+				view-timeline-name: --stance;
+			}
+			.home > section.stance > .lead {
+				animation: none;
+			}
+			.lead .w {
+				color: color-mix(in srgb, var(--ink) 18%, transparent);
+				animation: light linear both;
+				animation-timeline: --stance;
+				animation-range: cover calc(18% + var(--i) * 3%) cover calc(26% + var(--i) * 3%);
+			}
+		}
+	}
+	@keyframes light {
+		to {
+			color: var(--ink);
+		}
+	}
 	@keyframes settle {
 		from {
 			scale: 0.4;
@@ -1116,40 +1052,16 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		.work::after {
 			grid-row: var(--end-t);
 		}
-		.stance::before {
-			content: '';
-			grid-column: 2 / -2;
-			grid-row: 1 / span 9;
-			margin: 1px 0 0 1px;
-			background: var(--surface-raised);
-		}
 		.lead {
-			grid-column: 3 / span 18;
-			grid-row: 2 / span 2;
+			grid-column: 2 / -2;
+			grid-row: 1 / span 4;
+			font-size: calc(var(--cell) * 1.1);
+			line-height: calc(var(--cell) * 1.3);
+			letter-spacing: -0.04em;
 		}
 		.rest {
-			grid-column: 3 / span 8;
-			grid-row: 5 / span 4;
-		}
-		.tag,
-		.fleeting,
-		.lasting {
 			grid-column: 12 / span 10;
-		}
-		.tag-fleeting {
-			grid-row: 5;
-		}
-		.fleeting {
-			grid-row: 6;
-		}
-		.tag-lasting {
-			grid-row: 7;
-		}
-		.lasting {
-			grid-row: 8;
-		}
-		.fleeting li {
-			font-size: 0.6875rem;
+			grid-row: 6 / span 3;
 		}
 		.stance::after {
 			grid-row: 10;
@@ -1275,21 +1187,11 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			grid-row: 14;
 		}
 		.lead {
-			grid-column: 3 / span 18;
+			grid-row: 1 / span 4;
 		}
 		.rest {
-			grid-column: 3 / span 9;
-		}
-		.tag,
-		.fleeting,
-		.lasting {
-			grid-column: 13 / span 10;
-		}
-		.fleeting li {
-			font-size: 0.75rem;
-		}
-		.lasting li {
-			font-size: 1rem;
+			grid-column: 14 / span 9;
+			grid-row: 6 / span 3;
 		}
 	}
 </style>
