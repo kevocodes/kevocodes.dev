@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist",
+      "staticDistDir": "./dist/client",
       "url": ["/index.html", "/es/index.html", "/about/index.html", "/blog/index.html"],
       "numberOfRuns": 1
     },

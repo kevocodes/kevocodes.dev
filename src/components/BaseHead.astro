@@ -14,11 +14,13 @@ interface Props {
 	image?: string;
 	/** Extra JSON-LD nodes (BlogPosting, BreadcrumbList) added to the page graph. */
 	jsonld?: Record<string, unknown>[];
+	/** Keep the page out of search results (confirmation pages). */
+	noindex?: boolean;
 	/** Path of the raw Markdown twin of this page. */
 	markdown?: string;
 }
 
-const { title, description, langs = ['en', 'es'], image = '/og/default.png', jsonld = [], markdown } = Astro.props;
+const { noindex = false, title, description, langs = ['en', 'es'], image = '/og/default.png', jsonld = [], markdown } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const alternates = langs.map((l) => ({ lang: l, href: new URL(localizePath(Astro.url.pathname, l), Astro.site) }));
@@ -32,6 +34,7 @@ const xDefault = langs.includes('en') ? new URL(localizePath(Astro.url.pathname,
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
 {alternates.length > 1 && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
 {alternates.length > 1 && <link rel="alternate" hreflang="x-default" href={xDefault} />}
 

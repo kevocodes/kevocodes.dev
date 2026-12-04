@@ -12,8 +12,11 @@ const blog = localizePath('/blog', lang);
 
 <h1>{tag ? t(lang, 'blog.tagTitle').replace('{tag}', tag) : t(lang, 'blog.title')}</h1>
 
-<div id="search" class="search" hidden data-pagefind-ignore>
-	<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<div class="search-wrap" hidden data-pagefind-ignore>
+	<label for="search-input" class="search-label">{t(lang, 'blog.search')}</label>
+	<div id="search" class="search">
+		<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+	</div>
 </div>
 
 {
@@ -35,13 +38,14 @@ const blog = localizePath('/blog', lang);
 
 <script>
 	// Search needs the Pagefind bundle written at build time and JS; otherwise the box stays hidden.
-	const box = document.getElementById('search');
+	const box = document.querySelector<HTMLElement>('.search-wrap');
 	if (box) {
 		const s = document.createElement('script');
 		s.src = '/pagefind/pagefind-ui.js';
 		s.onload = () => {
 			// @ts-expect-error global injected by pagefind-ui.js
 			new PagefindUI({ element: '#search', showImages: false, showSubResults: false, resetStyles: false });
+			box.querySelector('input')?.setAttribute('id', 'search-input');
 			box.hidden = false;
 		};
 		document.head.append(s);
@@ -49,6 +53,12 @@ const blog = localizePath('/blog', lang);
 </script>
 
 <style>
+	.search-label {
+		display: block;
+		font-weight: 600;
+		margin-bottom: var(--space-2);
+	}
+
 	.search {
 		margin-bottom: var(--space-6);
 		--pagefind-ui-scale: 0.9;

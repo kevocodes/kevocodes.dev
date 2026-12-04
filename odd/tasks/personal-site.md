@@ -20,10 +20,10 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 
 - [x] T1 (S1, S3, S6) Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
 - [x] T2 (S1, S2, S3) Content pipeline: MDX collections paired by translation, Shiki brand theme, RSS, sitemap + hreflang, Pagefind, OG images. Route: inline.
-- [ ] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
-- [ ] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
+- [x] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
+- [x] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
 - [ ] T5 (S4) Umami analytics and giscus comments. Route: inline.
-- [ ] T6 (S8) CI: GitHub Actions quality gates and dependency updates. Route: inline.
+- [x] T6 (S8) CI: GitHub Actions quality gates and dependency updates. Route: inline.
 - [ ] T7 (S4) Deploy: Dockerfile, Dokploy apps (site, Listmonk, Umami, Postgres), domains, backups. Needs Dokploy access from the user. Route: inline.
 - [ ] T8 (S7) Design polish with the approved skills (installed: Emil Kowalski web skills, Impeccable 4.13.1 in .claude/skills). Route: inline.
 
@@ -54,3 +54,10 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - L7 Impeccable's concept tournament was skipped: the visual world is the established kevocodes-brand system, and Read surfaces build code-led. Craft floor, detect and shot are still used for verification.
 - L8 T1 UI done by a delegated writer and verified by the parent: build (7 pages), check 0 errors, tests 3/3, impeccable detect [] (no findings). Dark theme checked by the writer; light theme checked by the parent on / and /es/about. Open: the /blog, /newsletter and RSS links stay dead until T2 and T4.
 - L9 T2 done by a delegated writer and verified by the parent: build 9 pages, Pagefind indexes 2 languages, tests 9/9. The draft fixture is excluded from production. Follow-ups: a Shiki brand theme (github-light/dark for now); tags must be kebab-case.
+- L10 T3 (019988d), T6 (7a9568d) and T4 (05a8b46) were written by parallel delegated writers and verified by the parent: tests 25/25, check 0 errors, Pagefind 11 pages.
+  - T4 E2E ran against real Listmonk 6.2 + Mailpit: the confirmation email was received and resubscribe returned "exists".
+  - Parent follow-ups: CI paths moved to dist/client (node adapter), a visible label on the search input (a pa11y failure found by T6), and noindex on the newsletter confirmed pages.
+  - Open:
+    - The Listmonk opt-in template needs a redirect to /newsletter/confirmed.
+    - Rate limit is per process.
+    - Check proxy client IP forwarding on Dokploy (T7).
