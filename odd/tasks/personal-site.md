@@ -25,7 +25,7 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - [x] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
 - [x] T5 (S4) Umami analytics and giscus comments. Umami 99bcf09 (delegated); giscus inline.
 - [x] T6 (S8) CI: GitHub Actions quality gates and dependency updates. Route: inline.
-- [ ] T7 (S4) Deploy: Dockerfile, Dokploy apps (site, Listmonk, Umami, Postgres), domains, backups. Needs Dokploy access from the user. Route: inline.
+- [ ] T7 (S4) Deploy: Dockerfile, Dokploy apps (site, Listmonk, Umami, Postgres), domains, backups. Route: inline. Site PARTIAL (14c1fae): Dokploy project kevocodes-site, app 1Q_UfjUhVViPBP5hUIo8F, git source main, domain kevocodes.dev. Pending: apex A record, push webhook, Listmonk, Umami, backups.
 - [ ] T8 (S7) Design polish with the approved skills (installed: Emil Kowalski web skills, Impeccable 4.13.1 in .claude/skills). Route: inline.
 
 ## Log
@@ -72,3 +72,4 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - L16 (2026-12-04) User: "kevocodes es mi nombre con el que quiero que me identifiquen en el area tech, ya lo hace mucha gente, pero si necesitas usar mi nombre no uses solo Kevin, Soy Kevin Escobar". Hero now uses the real wordmark; personal mentions say Kevin Escobar.
 - L17 (2026-12-04) T1 redesign built inline (route: inline, no writer trigger) as "La grilla de píxeles" (seed:c04a1417a2c4b771), commit 9baafac. Checks: astro check 0 errors, tests 25/25, build ok, first-viewport ok at 1440x900 and 390x844, detector []. Finish review pending.
 - L18 (2026-12-04) Finish review (degraded reviewer via subagent): round 1 fix (8 items), round 2 six resolved and two partial, round 3 the reviewer listed two spacing items. Both were applied and verified by capture but not re-scored by the reviewer. DESIGN.md and .impeccable/design.json were written by the documenter. Non-home pages (blog index, post, talks, newsletter) inherit the lattice but were not redesigned.
+- L30 (2026-12-04) User: "si publicalo". Site deployed to Dokploy (Dockerfile 14c1fae, main fast-forwarded from feat/site). Verified via 54.39.108.17: /, /es, /es/projects 200 over HTTPS with the Traefik default cert; Let's Encrypt waits for the A record. Not done: GitHub push webhook (auto-deploy), Listmonk (subscribe returns error), Umami (no tracker).
