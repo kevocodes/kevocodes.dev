@@ -154,7 +154,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	}
 
 	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')}>
-		<p class="lead" style={`--n:${t(lang, 'home.stance.lead').split(' ').length}`}>
+		<p class="lead">
 			{t(lang, 'home.stance.lead').split(' ').map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}
 		</p>
 		<p class="rest">{t(lang, 'home.stance.rest')}</p>
@@ -216,6 +216,17 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 </div>
 
 <script>
+	// The stance lights once it is well inside the viewport.
+	const lead = document.querySelector<HTMLElement>('.stance .lead');
+	if (lead && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+		lead.classList.add('dim');
+		new IntersectionObserver(([e], io) => {
+			if (!e.isIntersecting) return;
+			lead.classList.remove('dim');
+			io.disconnect();
+		}, { rootMargin: '0px 0px -35% 0px' }).observe(lead);
+	}
+
 	// The route: a lattice line that leaves the logo square, runs down the gutter cell by cell as you read,
 	// and turns into the closing contact cell, which lights when the route arrives.
 	const home = document.querySelector<HTMLElement>('.home');
@@ -944,27 +955,17 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			}
 		}
 	}
-	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) {
-			/* The stance is read word by word: each word lights up as the section scrolls through. */
-			/* Timed on the lead itself: the whole line is lit while it sits in the top half of the screen. */
-			.lead {
-				view-timeline-name: --stance;
-			}
-			.home > section.stance > .lead {
-				animation: none;
-			}
-			.lead .w {
-				color: color-mix(in srgb, var(--ink) 30%, transparent);
-				animation: light linear both;
-				animation-timeline: --stance;
-				animation-range: cover calc(10% + var(--i) / var(--n) * 30%) cover calc(20% + var(--i) / var(--n) * 30%);
-			}
+	@media (prefers-reduced-motion: no-preference) {
+		/* The stance lights word by word once it is in view. The script adds .dim; without it the words are lit. */
+		.home > section.stance > .lead {
+			animation: none;
 		}
-	}
-	@keyframes light {
-		to {
-			color: var(--ink);
+		.lead .w {
+			transition: color var(--dur-3) var(--ease-out);
+			transition-delay: calc(var(--i) * 70ms);
+		}
+		.lead.dim .w {
+			color: color-mix(in srgb, var(--ink) 30%, transparent);
 		}
 	}
 	@keyframes settle {
