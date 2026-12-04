@@ -1,0 +1,22 @@
+---
+title: 'stackgraft'
+summary: 'Sample content: runs only the services a git worktree changed, on top of a stack that is already running.'
+year: '2026'
+stack: ['Shell', 'Docker', 'Git']
+links:
+  repo: 'https://github.com/kevocodes/stackgraft'
+featured: true
+draft: true
+---
+
+Sample project for the preview.
+
+stackgraft is a portable Agent Skill. When you open a git worktree to work on a branch in parallel, it starts only the services you changed, on their own port, and wires every unchanged dependency back to the stack you already have running.
+
+## Why it refuses
+
+Reusing a running stack naively can silently corrupt shared data, for example when a migration reaches the same Postgres everyone else is testing against. stackgraft classifies every service and store pair before anything launches and gives one verdict: reuse the store, isolate inside the running instance, or refuse. Unknown resolves to refusal.
+
+## Scope
+
+Local development only: one host, one already-running base stack, and several worktrees of one repository in parallel.

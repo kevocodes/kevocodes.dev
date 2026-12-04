@@ -1,0 +1,22 @@
+---
+title: 'stackgraft'
+summary: 'Contenido de ejemplo: levanta solo los servicios que cambió un worktree de git, sobre un stack que ya está corriendo.'
+year: '2026'
+stack: ['Shell', 'Docker', 'Git']
+links:
+  repo: 'https://github.com/kevocodes/stackgraft'
+featured: true
+draft: true
+---
+
+Proyecto de ejemplo para la vista previa.
+
+stackgraft es una Agent Skill portable. Cuando abres un worktree de git para trabajar una rama en paralelo, levanta solo los servicios que cambiaste, en su propio puerto, y conecta cada dependencia sin cambios al stack que ya tienes corriendo.
+
+## Por qué se niega
+
+Reutilizar un stack en ejecución de forma ingenua puede corromper datos compartidos en silencio, por ejemplo cuando una migración llega al mismo Postgres con el que prueba todo el equipo. stackgraft clasifica cada par de servicio y almacén antes de lanzar nada y da un único veredicto: reutilizar el almacén, aislar dentro de la instancia en ejecución, o negarse. Lo desconocido se resuelve como rechazo.
+
+## Alcance
+
+Solo desarrollo local: un host, un stack base ya en ejecución y varios worktrees de un mismo repositorio en paralelo.

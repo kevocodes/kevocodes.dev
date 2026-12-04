@@ -1,0 +1,130 @@
+---
+import { getProjects, projectHref, slugOf } from '../lib/projects';
+import { t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+const projects = await getProjects(lang);
+---
+
+<header class="page-head">
+	<h1>{t(lang, 'projects.title')}</h1>
+	<p class="lede">{t(lang, 'projects.description')}</p>
+</header>
+
+{
+	projects.length ? (
+		<ul class="grid">
+			{projects.map((p) => (
+				<li class="card">
+					<a href={projectHref(lang, slugOf(p.id))}>
+						<span class="card-title">{p.data.title}</span>
+						<span class="card-text">{p.data.summary}</span>
+						<span class="card-meta">
+							<span>{[p.data.year, ...p.data.stack].join(' · ')}</span>
+							{p.data.confidential && <span class="nda">{t(lang, 'projects.nda')}</span>}
+						</span>
+						<svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+					</a>
+				</li>
+			))}
+		</ul>
+	) : (
+		<p class="empty">{t(lang, 'projects.empty')}</p>
+	)
+}
+
+<style>
+	.grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: none;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-auto-rows: minmax(calc(var(--cell) * 4), auto);
+		gap: 0;
+	}
+	@media (min-width: 700px) {
+		.grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.card {
+		margin: 1px 0 0 1px;
+		background: var(--surface-raised);
+		position: relative;
+		display: flex;
+	}
+	.card a {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: calc(var(--cell) * 0.4);
+		padding-right: calc(var(--cell) * 1.2);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.card-title {
+		font-size: max(1.25rem, calc(var(--cell) * 0.45));
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+	.card-text {
+		color: var(--ink-muted);
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+	.card-meta {
+		margin-top: auto;
+		padding-top: var(--space-2);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-2);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.nda {
+		padding: 0 var(--space-2);
+		border: 1px solid currentColor;
+		font-size: 0.6875rem;
+		letter-spacing: 0.04em;
+		line-height: 1.6;
+	}
+	.card-arrow {
+		position: absolute;
+		top: calc(var(--cell) * 0.4);
+		right: calc(var(--cell) * 0.4);
+	}
+	.card a:hover {
+		background: var(--pixel);
+		color: var(--on-pixel);
+	}
+	.card a:hover .card-text,
+	.card a:hover .card-meta {
+		color: var(--on-pixel);
+	}
+	.card a:focus-visible {
+		outline: 2px solid var(--pixel);
+		outline-offset: -4px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.card a,
+		.card-text,
+		.card-meta {
+			transition:
+				background-color var(--dur-2) var(--ease-out),
+				color var(--dur-2) var(--ease-out);
+		}
+		.card-arrow {
+			transition: translate var(--dur-2) var(--ease-out);
+		}
+		.card a:hover .card-arrow {
+			translate: 3px -3px;
+		}
+	}
+</style>

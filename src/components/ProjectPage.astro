@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EndMark from './EndMark.astro';
+import { getProjectTranslations, getProjects, projectsHref, slugOf } from '../lib/projects';
+import { t, type Lang } from '../i18n/ui';
+
+const { lang, slug } = Astro.props as { lang: Lang; slug: string };
+const project = (await getProjects(lang)).find((p) => slugOf(p.id) === slug)!;
+const { Content } = await render(project);
+const langs = await getProjectTranslations(slug);
+const { title, summary, year, role, stack, links, confidential, cover, coverAlt } = project.data;
+const actions = [
+	links?.live && { href: links.live, label: t(lang, 'projects.live'), kind: 'live' },
+	links?.repo && { href: links.repo, label: t(lang, 'projects.repo'), kind: 'repo' },
+].filter((a): a is { href: string; label: string; kind: string } => !!a);
+---
+
+<BaseLayout title={`${title} · kevocodes`} description={summary} langs={langs}>
+	<article data-pagefind-body>
+		<header class="page-head">
+			<h1>{title}</h1>
+			<p class="lede">{summary}</p>
+			<ul class="chips meta">
+				<li class="chip mono"><span class="visually-hidden">{t(lang, 'projects.year')}: </span>{year}</li>
+				{role && <li class="chip"><span class="visually-hidden">{t(lang, 'projects.role')}: </span>{role}</li>}
+				{stack.map((s) => <li class="chip mono">{s}</li>)}
+			</ul>
+		</header>
+
+		{
+			actions.length > 0 && (
+				<ul class="actions">
+					{actions.map((a) => (
+						<li>
+							<a href={a.href} rel="noopener" data-umami-event="project-link" data-umami-event-kind={a.kind} data-umami-event-project={slug}>
+								{a.label}
+								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+							</a>
+						</li>
+					))}
+				</ul>
+			)
+		}
+
+		{confidential && <p class="nda-note">{t(lang, 'projects.ndaNote')}</p>}
+
+		{cover && <Image class="cover" src={cover} alt={coverAlt ?? ''} widths={[640, 960, 1440]} sizes="(min-width: 1100px) 68ch, 100vw" />}
+
+		<div class="prose">
+			<Content />
+		</div>
+
+		<EndMark />
+	</article>
+
+	<p class="back" data-pagefind-ignore><a href={projectsHref(lang)}>{t(lang, 'projects.back')}</a></p>
+</BaseLayout>
+
+<style>
+	.meta {
+		margin-top: var(--space-4);
+	}
+	.meta .chip {
+		cursor: default;
+	}
+	.meta .chip:hover {
+		background: var(--surface-raised);
+		border-color: var(--line);
+		color: var(--ink);
+	}
+	.mono {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+	}
+
+	.actions {
+		list-style: none;
+		margin: 0 0 var(--cell);
+		padding: 0;
+		max-width: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+	.actions a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 44px;
+		padding: 0 var(--space-4);
+		font-weight: 600;
+		color: var(--ink);
+		text-decoration: none;
+		background: var(--surface-raised);
+		border: 1px solid var(--ink);
+	}
+	.actions a:hover {
+		background: var(--ink);
+		color: var(--surface);
+	}
+	.actions a:focus-visible {
+		outline: 2px solid var(--pixel);
+		outline-offset: 2px;
+	}
+
+	.nda-note {
+		max-width: none;
+		margin: 0 0 var(--cell);
+		padding: var(--space-3) var(--space-4);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--ink-muted);
+		background: var(--surface-raised);
+		border: 1px solid var(--line);
+	}
+
+	.cover {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin: 0 0 var(--cell);
+		border: 1px solid var(--line);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.actions a {
+			transition:
+				background-color var(--dur-2) var(--ease-out),
+				color var(--dur-2) var(--ease-out);
+		}
+	}
+
+	.prose :global(h2) {
+		margin-top: var(--cell);
+		padding-top: calc(var(--cell) * 0.5);
+		border-top: 1px solid var(--line);
+	}
+	.prose :global(h3) {
+		font-size: 1.25rem;
+		line-height: 1.3;
+		font-weight: 600;
+		margin: var(--space-8) 0 var(--space-3);
+	}
+	.prose :global(ul),
+	.prose :global(ol) {
+		padding-left: var(--space-6);
+		margin: 0 0 var(--space-4);
+	}
+	.prose :global(li) {
+		margin-bottom: var(--space-1);
+	}
+	.prose :global(img) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: var(--space-6) 0;
+		border: 1px solid var(--line);
+	}
+	.prose :global(:not(pre) > code) {
+		font-size: 0.875em;
+		padding: 0.1em 0.35em;
+		border: 1px solid var(--line);
+		background: var(--surface-raised);
+	}
+
+	.back {
+		margin: var(--cell) 0 0;
+		font-size: 0.875rem;
+	}
+</style>

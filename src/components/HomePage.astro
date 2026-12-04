@@ -1,22 +1,20 @@
 ---
 import markRaw from '../assets/brand/kevocodes-wordmark.svg?raw';
 import { formatDate, getPosts, postHref, slugOf } from '../lib/blog';
+import { getProjects, homeProjects, projectHref, projectsHref, slugOf as projectSlug } from '../lib/projects';
 import { localizePath, t, type Lang } from '../i18n/ui';
-import { projects as published, type Project } from '../data/projects';
 import { education, experience } from '../data/experience';
 
 interface Props {
 	lang: Lang;
-	/** Defaults to the published list; the dev preview passes sample data. */
-	projects?: Project[];
-	preview?: boolean;
 	/** Dev preview only: replaces the real posts with sample entries. */
 	samplePosts?: Awaited<ReturnType<typeof getPosts>>;
 }
 
-const { lang, projects = published, preview = false, samplePosts } = Astro.props;
+const { lang, samplePosts } = Astro.props;
+const projects = homeProjects(await getProjects(lang));
 const pairs = Math.ceil(projects.length / 2);
-const workRows = `--rows-m:${projects.length * 6};--rows-t:${pairs * 4};--after-m:${3 + projects.length * 6 + (preview ? 1 : 0)};--after-t:${3 + pairs * 4 + (preview ? 1 : 0)};--end-m:${4 + projects.length * 6 + (preview ? 1 : 0)};--end-t:${4 + pairs * 4 + (preview ? 1 : 0)}`;
+const workRows = `--rows-m:${projects.length * 6};--rows-t:${pairs * 4};--after-m:${3 + projects.length * 6};--after-t:${3 + pairs * 4};--end-m:${4 + projects.length * 6};--end-t:${4 + pairs * 4}`;
 const allPosts = samplePosts ?? (await getPosts(lang));
 // Full rows only: 1 post (plus the newsletter card), 2 posts, or 4 posts.
 const posts = allPosts.slice(0, allPosts.length >= 4 ? 4 : allPosts.length >= 2 ? 2 : 1);
@@ -135,18 +133,22 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 				<ul class="card-list">
 					{projects.map((p) => (
 						<li class="card">
-							<a href={p.links.live ?? p.links.repo} data-umami-event="project-open" data-umami-event-project={p.slug}>
-								<span class="card-title">{p.name}</span>
-								<span class="card-text">{p.summary[lang]}</span>
+							<a href={projectHref(lang, projectSlug(p.id))}>
+								<span class="card-title">{p.data.title}</span>
+								<span class="card-text">{p.data.summary}</span>
 								<span class="card-meta">
-									{p.year} · {p.stack.join(' · ')}
+									<span>{[p.data.year, ...p.data.stack].join(' · ')}</span>
+									{p.data.confidential && <span class="nda">{t(lang, 'projects.nda')}</span>}
 								</span>
 								<svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 							</a>
 						</li>
 					))}
 				</ul>
-				{preview && <p class="preview-note">{t(lang, 'home.work.preview')}</p>}
+				<a class="more" href={projectsHref(lang)}>
+					{t(lang, 'projects.all')}
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+				</a>
 			</section>
 		)
 	}
@@ -772,14 +774,18 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		outline: 2px solid var(--pixel);
 		outline-offset: -4px;
 	}
-	.preview-note {
-		grid-column: 2 / -2;
-		grid-row: var(--after-m);
-		align-self: center;
-		margin: 0;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--ink-muted);
+	.work .card-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-2);
+	}
+	.nda {
+		padding: 0 var(--space-2);
+		border: 1px solid currentColor;
+		font-size: 0.6875rem;
+		letter-spacing: 0.04em;
+		line-height: 1.6;
 	}
 	.work::after {
 		content: '';
@@ -1045,9 +1051,6 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		.card {
 			grid-column: span 10;
 			grid-row: span 4;
-		}
-		.preview-note {
-			grid-row: var(--after-t);
 		}
 		.work::after {
 			grid-row: var(--end-t);

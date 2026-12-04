@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectsIndexPage from '../../components/ProjectsIndexPage.astro';
+import { t } from '../../i18n/ui';
+---
+
+<BaseLayout title={`${t('en', 'projects.title')} · kevocodes`} description={t('en', 'projects.description')}>
+	<ProjectsIndexPage lang="en" />
+</BaseLayout>
