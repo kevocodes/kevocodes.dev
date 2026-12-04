@@ -14,7 +14,7 @@ Astro 7 with MDX content collections, deployed as a Docker image on the owner's 
 
 Two audiences, weighted equally:
 
-- **AI builders (English):** developers who already ship features with LLMs and want them to hold up in production: agents, RAG, evals and observability.
+- **Builders (English):** developers shipping real products who want them to hold up in production, across web, backend, infrastructure and AI.
 - **Spanish-speaking developers learning AI engineering (Spanish):** developers moving into the field who want clear explanations backed by real code.
 
 Readers arrive from a shared post (LinkedIn, X, Bluesky, daily.dev, dev.to), from search, or from an AI assistant that cites the site. Most arrive on a single article, not the home page.
@@ -25,7 +25,7 @@ kevocodes.dev is the owned home of the kevocodes personal tech brand. It holds t
 
 ## Positioning
 
-Writing about the part of AI engineering most people skip: taking something that works in a demo and making it hold up in production. Every post is written by someone who builds with these tools, shows the real code and admits the trade-offs.
+A software engineer who builds whole products, frontend to infrastructure and AI, and writes about making them hold up in production. Every post is written by someone who builds with these tools, shows the real code and admits the trade-offs.
 
 ## Operating Context
 
@@ -43,7 +43,8 @@ Writing about the part of AI engineering most people skip: taking something that
 ## Brand Commitments
 
 - Name always lowercase: "kevocodes". Logo files in `src/assets/brand/`; never retype the logo in a font.
-- Bio, used verbatim: "Software engineer · AI Agents, LLMs and RAG".
+- Bio, used verbatim: "Software engineer · Full stack & AI" (Spanish pages: "Software engineer · Full stack e IA"). Changed 2026-12-04; the previous AI-only bio felt too narrow to the owner.
+- Long description (EN): "I build software products end to end: frontend, backend, infrastructure and AI. What I enjoy most is taking a messy problem, turning it into something that holds up in production, and explaining what I learned along the way."
 - Design system source of truth: the kevocodes-brand repository (`design-system/project/README.md`). It defines the colour tokens, the Sora and JetBrains Mono typography, and the pixel-square motif.
 - Personality: pragmatic, precise, approachable, curious. Never cold, corporate or hype.
 - No tagline yet, on purpose: do not invent one.

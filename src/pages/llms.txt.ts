@@ -5,7 +5,7 @@ import { renderLlms } from '../lib/llms';
 const names = { en: 'English', es: 'Español' } as const;
 
 export async function GET() {
-	const summary = `${t('en', 'site.description')}\nWriting about taking AI agents, LLMs and RAG from demo to production. Every post is available as Markdown.`;
+	const summary = `${t('en', 'site.description')}\nWriting about building software products end to end, AI included, and making them hold up in production. Every post is available as Markdown.`;
 	const sections = await Promise.all(
 		(['en', 'es'] as const).map(async (lang) => ({
 			heading: names[lang],

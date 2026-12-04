@@ -23,7 +23,7 @@ export async function ogImage(title?: string): Promise<Uint8Array<ArrayBuffer>> 
 				{ type: 'img', props: { src: wordmark, width: 240, height: 37 } },
 				title
 					? { type: 'div', props: { style: { display: 'flex', fontSize: size, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1.5, maxWidth: 1000 }, children: title } }
-					: { type: 'div', props: { style: { display: 'flex', fontSize: 40, color: '#8A8F9A' }, children: 'Software engineer · AI Agents, LLMs and RAG' } },
+					: { type: 'div', props: { style: { display: 'flex', fontSize: 40, color: '#8A8F9A' }, children: 'Software engineer · Full stack & AI' } },
 			],
 		},
 	};
