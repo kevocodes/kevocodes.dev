@@ -2,14 +2,27 @@
 import HomePage from '../../components/HomePage.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sampleProjects } from '../../data/projects.sample';
+import type { getPosts } from '../../lib/blog';
 
 export const prerender = false;
 
 // Dev-only: shows how the home looks once projects exist.
 if (import.meta.env.PROD) return new Response(null, { status: 404 });
 const lang = Astro.url.searchParams.get('lang') === 'es' ? 'es' : 'en';
+// ?posts=N swaps in N sample posts to preview the writing section.
+const n = Number(Astro.url.searchParams.get('posts') ?? 0);
+const samplePosts = n
+	? (Array.from({ length: n }, (_, i) => ({
+			id: `sample-${i + 1}`,
+			data: {
+				title: `Sample post ${i + 1}`,
+				description: 'Sample entry for the preview. Not real content.',
+				pubDate: new Date(2026, 11, 4 - i * 7),
+			},
+		})) as unknown as Awaited<ReturnType<typeof getPosts>>)
+	: undefined;
 ---
 
 <BaseLayout bleed noindex title="Preview · projects" description="Preview of the projects section with sample data.">
-	<HomePage lang={lang} projects={sampleProjects} preview />
+	<HomePage lang={lang} projects={sampleProjects} preview samplePosts={samplePosts} />
 </BaseLayout>

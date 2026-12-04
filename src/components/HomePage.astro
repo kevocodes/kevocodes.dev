@@ -10,12 +10,17 @@ interface Props {
 	/** Defaults to the published list; the dev preview passes sample data. */
 	projects?: Project[];
 	preview?: boolean;
+	/** Dev preview only: replaces the real posts with sample entries. */
+	samplePosts?: Awaited<ReturnType<typeof getPosts>>;
 }
 
-const { lang, projects = published, preview = false } = Astro.props;
+const { lang, projects = published, preview = false, samplePosts } = Astro.props;
 const pairs = Math.ceil(projects.length / 2);
 const workRows = `--rows-m:${projects.length * 6};--rows-t:${pairs * 4};--after-m:${3 + projects.length * 6 + (preview ? 1 : 0)};--after-t:${3 + pairs * 4 + (preview ? 1 : 0)};--end-m:${4 + projects.length * 6 + (preview ? 1 : 0)};--end-t:${4 + pairs * 4 + (preview ? 1 : 0)}`;
-const posts = (await getPosts(lang)).slice(0, 3);
+const allPosts = samplePosts ?? (await getPosts(lang));
+// Full rows only: 1 post (plus the newsletter card), 2 posts, or 4 posts.
+const posts = allPosts.slice(0, allPosts.length >= 4 ? 4 : allPosts.length >= 2 ? 2 : 1);
+const showNews = posts.length < 2;
 
 // The real wordmark, inlined so its letters follow the theme and its square can come alive.
 const mark = markRaw
@@ -41,8 +46,8 @@ const years = (e: (typeof roles)[number]) => {
 const nr = roles.length;
 const trajRows = `--rows-m:${nr * 5};--rows-t:${nr * 3};--rows-d:${nr * 2};--deg-m:${3 + nr * 5};--deg-t:${3 + nr * 3};--deg-d:${3 + nr * 2};--end-m:${5 + nr * 5};--end-t:${5 + nr * 3};--end-d:${5 + nr * 2}`;
 
-// Writing: up to three post cards plus a newsletter card, so the section never looks empty.
-const cards = Math.max(posts.length, 1) + 1;
+// Writing: the newsletter card only fills the gap while there is a single post (or none).
+const cards = Math.max(posts.length, 1) + (showNews ? 1 : 0);
 const cardPairs = Math.ceil(cards / 2);
 const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:${3 + cards * 6};--after-t:${3 + cardPairs * 4};--end-m:${4 + cards * 6};--end-t:${4 + cardPairs * 4}`;
 
@@ -149,6 +154,14 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')}>
 		<p class="lead">{t(lang, 'home.stance.lead')}</p>
 		<p class="rest">{t(lang, 'home.stance.rest')}</p>
+		<p class="tag tag-fleeting" aria-hidden="true">{t(lang, 'home.stance.fleeting')}</p>
+		<ul class="fleeting" aria-hidden="true">
+			{['jQuery', 'AngularJS', 'Backbone', 'Grunt', 'Meteor'].map((f, i) => <li style={`--d:${i}`}>{f}</li>)}
+		</ul>
+		<p class="tag tag-lasting">{t(lang, 'home.stance.lasting')}</p>
+		<ul class="lasting">
+			{(['home.stance.concepts', 'home.stance.production', 'home.stance.judgment'] as const).map((k) => <li>{t(lang, k)}</li>)}
+		</ul>
 	</section>
 
 	<section class="writing cells" aria-labelledby="writing-title" style={writingRows}>
@@ -175,6 +188,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 					</li>
 				)
 			}
+			{showNews && (
 			<li class="card card-news">
 				<a href={localizePath('/newsletter', lang)} data-umami-event="home-newsletter">
 					<span class="card-title">{t(lang, 'newsletter.cta.title')}</span>
@@ -183,6 +197,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 					<svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 				</a>
 			</li>
+			)}
 		</ul>
 		{
 			posts.length > 0 && (
@@ -397,17 +412,21 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		grid-column: 2 / span 8;
 		grid-row: 13;
 		margin: 1px 0 0 1px;
-		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding-right: calc(var(--cell) * 0.2);
 		background: var(--surface-raised);
 		color: var(--ink);
 	}
 	.mail {
-		position: absolute;
-		inset: 0;
+		flex: 1;
+		min-width: 0;
+		align-self: stretch;
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
-		padding-inline: calc(var(--cell) * 0.35) calc(var(--cell) * 1.2);
+		padding-left: calc(var(--cell) * 0.35);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -433,10 +452,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		outline-offset: -4px;
 	}
 	.copy {
-		position: absolute;
-		right: calc(var(--cell) * 0.2);
-		top: 50%;
-		translate: 0 -50%;
+		flex: none;
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
@@ -772,10 +788,90 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		color: var(--ink-muted);
 		text-wrap: pretty;
 	}
+	/* Frameworks flicker in outlined cells; what lasts sits in solid ones. */
+	.tag {
+		grid-column: 2 / span 10;
+		align-self: end;
+		padding-bottom: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.tag-fleeting {
+		grid-row: 12;
+	}
+	.tag-lasting {
+		grid-row: 15;
+	}
+	.fleeting,
+	.lasting {
+		grid-column: 2 / span 10;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-template-rows: var(--cell);
+	}
+	.fleeting {
+		grid-row: 13;
+	}
+	.lasting {
+		grid-row: 16;
+	}
+	.fleeting li,
+	.lasting li {
+		grid-column: span 2;
+		margin: 1px 0 0 1px;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	.fleeting li {
+		box-shadow: inset 0 0 0 1px var(--line);
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		color: var(--ink-muted);
+		opacity: 0.5;
+	}
+	.lasting li {
+		grid-column: span 3;
+		background: var(--ink);
+		color: var(--surface);
+		font-weight: 700;
+		font-size: 0.875rem;
+	}
+	.lasting li:last-child {
+		grid-column: span 4;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.fleeting li {
+			animation: come-and-go 5.4s steps(1) infinite;
+			animation-delay: calc(var(--d) * -1.3s);
+		}
+	}
+	@keyframes come-and-go {
+		0% {
+			opacity: 1;
+		}
+		22% {
+			opacity: 0.15;
+		}
+		38% {
+			opacity: 0.7;
+		}
+		61% {
+			opacity: 0;
+		}
+		77% {
+			opacity: 0.45;
+		}
+	}
 	.stance::after {
 		content: '';
 		grid-column: 1;
-		grid-row: 12;
+		grid-row: 18;
 	}
 
 	/* ---- Writing ---- */
@@ -949,7 +1045,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		.stance::before {
 			content: '';
 			grid-column: 2 / -2;
-			grid-row: 1 / span 7;
+			grid-row: 1 / span 9;
 			margin: 1px 0 0 1px;
 			background: var(--surface-raised);
 		}
@@ -958,11 +1054,31 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			grid-row: 2 / span 2;
 		}
 		.rest {
-			grid-column: 9 / span 12;
-			grid-row: 4 / span 3;
+			grid-column: 3 / span 8;
+			grid-row: 5 / span 4;
+		}
+		.tag,
+		.fleeting,
+		.lasting {
+			grid-column: 12 / span 10;
+		}
+		.tag-fleeting {
+			grid-row: 5;
+		}
+		.fleeting {
+			grid-row: 6;
+		}
+		.tag-lasting {
+			grid-row: 7;
+		}
+		.lasting {
+			grid-row: 8;
+		}
+		.fleeting li {
+			font-size: 0.6875rem;
 		}
 		.stance::after {
-			grid-row: 8;
+			grid-row: 10;
 		}
 		.ledger {
 			grid-row: 3 / span var(--rows-t);
@@ -1088,8 +1204,18 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			grid-column: 3 / span 18;
 		}
 		.rest {
+			grid-column: 3 / span 9;
+		}
+		.tag,
+		.fleeting,
+		.lasting {
 			grid-column: 13 / span 10;
-			grid-row: 4 / span 3;
+		}
+		.fleeting li {
+			font-size: 0.75rem;
+		}
+		.lasting li {
+			font-size: 1rem;
 		}
 	}
 </style>
