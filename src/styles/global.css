@@ -278,6 +278,16 @@ html {
 
 /* ---- Reading pages: header on whole cells, data, chips ---- */
 
+/* The route line runs under the column's content: the column is its own stacking context. */
+main.reading {
+	position: relative;
+	isolation: isolate;
+}
+
+main.reading > .route {
+	z-index: -1;
+}
+
 /* Title set on the lattice: one line of title is one cell tall. */
 main.reading h1 {
 	font-size: max(1.75rem, calc(var(--cell) * 0.78));
@@ -287,22 +297,64 @@ main.reading h1 {
 	margin: 0;
 }
 
-.page-head {
-	margin-bottom: var(--cell);
-	padding-bottom: calc(var(--cell) * 0.5);
-	border-bottom: 1px solid var(--line);
+/* Page titles are set big, like the home's closing line: one line is two cells tall,
+   and the title ends in the brand pixel, which settles into place as the page opens. */
+main.reading .page-head h1 {
+	font-size: max(2.5rem, calc(var(--cell) * 1.7));
+	line-height: calc(var(--cell) * 2);
+	letter-spacing: -0.04em;
+}
+
+/* Long titles (posts, projects) keep one cell per line so they stay readable. */
+main.reading .page-head.long h1 {
+	font-size: max(1.75rem, calc(var(--cell) * 0.78));
+	line-height: var(--cell);
+	letter-spacing: -0.03em;
+}
+
+.page-head .sq {
+	display: inline-block;
+	width: 0.2em;
+	height: 0.2em;
+	margin-left: 0.05em;
+	background: var(--pixel);
 }
 
 .page-head {
 	max-width: none;
+	margin-bottom: var(--cell);
 }
 
 .page-head > * {
 	max-width: var(--measure);
 }
 
+.page-head > h1 {
+	max-width: none;
+}
+
 .page-head .lede {
-	margin: calc(var(--cell) * 0.4) 0 0;
+	margin: calc(var(--cell) * 0.5) 0 0;
+	color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.page-head .sq {
+		animation: settle var(--dur-3) var(--ease-out) both;
+	}
+
+	.page-head > * {
+		animation: rise var(--dur-3) var(--ease-out) both;
+		animation-delay: calc(120ms + var(--i, 0) * 90ms);
+	}
+
+	.page-head > :nth-child(2) {
+		--i: 1;
+	}
+
+	.page-head > :nth-child(n + 3) {
+		--i: 2;
+	}
 }
 
 /* Dates, reading time and the like: mono is data. */
@@ -358,5 +410,75 @@ main.reading h1 {
 			color var(--dur-2) var(--ease-out),
 			background-color var(--dur-2) var(--ease-out),
 			border-color var(--dur-2) var(--ease-out);
+	}
+}
+
+/* ---- Shared motion: the route line, two-way scroll reveals, entrances ---- */
+
+/* The route line drawn by lib/motion.ts; it sits under the content. */
+.route {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.route-lit {
+	fill: none;
+	stroke: var(--pixel);
+	stroke-width: 2;
+	stroke-linejoin: miter;
+	stroke-linecap: square;
+}
+
+.route-head {
+	fill: var(--pixel);
+}
+
+/* Scroll motion, both ways. The script adds .rv, then .in near the bottom of the screen
+   and .on at the route head's line; scrolling back up removes them, so everything replays.
+   Without the script (or with reduced motion) nothing is hidden. */
+@media (prefers-reduced-motion: no-preference) {
+	.rv {
+		transition:
+			opacity var(--dur-3) var(--ease-out),
+			translate var(--dur-3) var(--ease-out),
+			clip-path var(--dur-3) var(--ease-out);
+		transition-delay: calc(var(--k, 0) * 90ms);
+	}
+
+	.rv:not(.in) {
+		opacity: 0;
+		translate: 0 28px;
+	}
+
+	/* Headings wipe in from the left when the route reaches them. */
+	h2.rv {
+		clip-path: inset(0 0 0 0);
+	}
+
+	h2.rv:not(.on) {
+		opacity: 1;
+		translate: -12px 0;
+		clip-path: inset(0 100% 0 0);
+	}
+}
+
+@keyframes settle {
+	from {
+		scale: 0.4;
+		opacity: 0;
+	}
+	60% {
+		opacity: 1;
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		translate: 0 20px;
 	}
 }

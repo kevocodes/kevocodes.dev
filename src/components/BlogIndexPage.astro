@@ -11,7 +11,7 @@ const blog = localizePath('/blog', lang);
 ---
 
 <header class="page-head">
-	<h1>{tag ? t(lang, 'blog.tagTitle').replace('{tag}', tag) : t(lang, 'blog.title')}</h1>
+	<h1>{tag ? t(lang, 'blog.tagTitle').replace('{tag}', tag) : t(lang, 'blog.title')}<span class="sq" aria-hidden="true"></span></h1>
 </header>
 
 <div class="search-wrap" hidden data-pagefind-ignore>

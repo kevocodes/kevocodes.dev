@@ -19,8 +19,8 @@ const actions = [
 
 <BaseLayout title={`${title} · kevocodes`} description={summary} langs={langs}>
 	<article data-pagefind-body>
-		<header class="page-head">
-			<h1>{title}</h1>
+		<header class="page-head long">
+			<h1>{title}<span class="sq" aria-hidden="true"></span></h1>
 			<p class="lede">{summary}</p>
 			<ul class="chips meta">
 				<li class="chip mono"><span class="visually-hidden">{t(lang, 'projects.year')}: </span>{year}</li>

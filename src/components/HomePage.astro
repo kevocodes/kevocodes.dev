@@ -52,10 +52,6 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 ---
 
 <div class="home">
-	<svg class="route" aria-hidden="true" focusable="false">
-		<path class="route-lit" />
-		<rect class="route-head" width="8" height="8" />
-	</svg>
 	<section class="hero cells" aria-labelledby="hero-title">
 		<h1 class="mark" id="hero-title" set:html={mark} />
 		<p class="who">
@@ -220,112 +216,20 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 </div>
 
 <script>
-	// Scroll motion that replays both ways: .in near the bottom of the screen, .on at the route head's line.
-	const rv = [...document.querySelectorAll<HTMLElement>('[data-rv]')];
-	if (rv.length && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-		for (const el of rv) el.classList.add('rv');
-		let queued = false;
-		const update = () => {
-			queued = false;
-			const h = innerHeight;
-			// At the very bottom nothing can scroll up to the line, so everything visible counts as reached.
-			const end = scrollY + h >= document.documentElement.scrollHeight - 2;
-			for (const el of rv) {
-				const top = el.getBoundingClientRect().top;
-				el.classList.toggle('in', top < h * 0.9);
-				el.classList.toggle('on', top < (end ? h : h * 0.55));
-			}
-		};
-		addEventListener('scroll', () => {
-			if (!queued) {
-				queued = true;
-				requestAnimationFrame(update);
-			}
-		}, { passive: true });
-		addEventListener('resize', update);
-		update();
-	}
+	import { route } from '../lib/motion';
 
-	// The route: a lattice line that leaves the logo square, runs down the gutter cell by cell as you read,
-	// and turns into the closing contact cell, which lights when the route arrives.
+	// The route leaves the logo square, runs down the gutter cell and turns into the closing contact cell.
 	const home = document.querySelector<HTMLElement>('.home');
-	const svg = home?.querySelector<SVGSVGElement>('.route');
-	const square = home?.querySelector<SVGGraphicsElement>('.mark .live');
+	const square = home?.querySelector('.mark .live');
 	const mail = home?.querySelector<HTMLElement>('.close-mail');
 	const hero = home?.querySelector<HTMLElement>('.hero');
-	const world = document.querySelector<HTMLElement>('.world');
-	if (home && svg && square && mail && hero && world) {
-		const lit = svg.querySelector<SVGPathElement>('.route-lit')!;
-		const head = svg.querySelector<SVGRectElement>('.route-head')!;
-		let geo = { x0: 0, y0: 0, y1: 0, gx: 0, ym: 0, xm: 0, cell: 1 };
-		const layout = () => {
-			const h = home.getBoundingClientRect();
-			const s = square.getBoundingClientRect();
-			const m = mail.getBoundingClientRect();
-			const cell = parseFloat(getComputedStyle(world).backgroundSize) || 1;
-			const left = hero.getBoundingClientRect().left - h.left;
-			geo = {
-				x0: s.left + s.width / 2 - h.left,
-				y0: s.bottom - h.top,
-				y1: s.bottom - h.top + cell / 2,
-				gx: left + cell / 2,
-				ym: m.top + m.height / 2 - h.top,
-				xm: m.left - h.left,
-				cell,
-			};
-			svg.setAttribute('width', String(h.width));
-			svg.setAttribute('height', String(h.height));
-			const { x0, y0, y1, gx, ym, xm } = geo;
-			lit.setAttribute('d', `M${x0} ${y0}V${y1}H${gx}V${ym}H${xm}`);
-			total = lit.getTotalLength();
-			draw();
-		};
-		let total = 0;
-		const LEAD = 160; // px of scroll that draw the stub and the turn into the gutter
-		const still = matchMedia('(prefers-reduced-motion: reduce)');
-		const targetLength = () => {
-			const { x0, y0, y1, gx, ym, xm } = geo;
-			const h = home.getBoundingClientRect();
-			const head0 = y1 - y0 + Math.abs(x0 - gx); // stub + turn into the gutter
-			const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-			if (scrollY <= 0) return 0;
-			if (scrollY < LEAD) return (scrollY / LEAD) * head0;
-			// The tip races down until it reaches a reading line at 55% of the viewport, then rides it,
-			// so it is always on screen.
-			const reading = innerHeight * 0.55 - h.top;
-			const raced = y1 + (scrollY - LEAD) * 3;
-			const tipY = atEnd ? ym : Math.max(y1, Math.min(ym, reading, raced));
-			const turn = tipY >= ym && (atEnd || reading >= ym) ? Math.abs(xm - gx) : 0;
-			return Math.min(total, head0 + (tipY - y1) + turn);
-		};
-		let shown = 0;
-		let raf = 0;
-		const paint = () => {
-			lit.style.strokeDasharray = `${total}`;
-			lit.style.strokeDashoffset = `${total - shown}`;
-			const tip = lit.getPointAtLength(shown);
-			head.setAttribute('x', String(tip.x - 4));
-			head.setAttribute('y', String(tip.y - 4));
-			head.style.opacity = shown > 0.5 && shown < total - 0.5 ? '1' : '0';
-			mail.classList.toggle('arrived', shown >= total - 0.5);
-		};
-		// Ease the drawn length toward the target each frame: the line glides instead of jumping.
-		const tick = () => {
-			const target = targetLength();
-			shown = still.matches || Math.abs(target - shown) < 0.5 ? target : shown + (target - shown) * 0.16;
-			paint();
-			raf = shown === target ? 0 : requestAnimationFrame(tick);
-		};
-		const draw = () => {
-			if (!raf) raf = requestAnimationFrame(tick);
-		};
-		home.classList.add('route-on');
-		layout();
-		addEventListener('scroll', draw, { passive: true });
-		// ponytail: re-measure once the logo square has settled from its entrance animation.
-		setTimeout(layout, 1000);
-		addEventListener('resize', layout);
-		document.fonts?.ready.then(layout);
+	if (home && square && mail && hero) {
+		route({
+			root: home,
+			start: square,
+			end: mail,
+			gutter: (h, cell) => hero.getBoundingClientRect().left - h.left + cell / 2,
+		});
 	}
 
 	for (const btn of document.querySelectorAll<HTMLButtonElement>('button.copy')) {
@@ -368,27 +272,6 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		margin-top: var(--cell);
 	}
 
-	/* ---- The route to contact ---- */
-	.route {
-		position: absolute;
-		top: 0;
-		left: 0;
-		z-index: 0;
-		overflow: visible;
-		pointer-events: none;
-	}
-	.route-lit {
-		fill: none;
-		stroke-linejoin: miter;
-		stroke-linecap: square;
-	}
-	.route-lit {
-		stroke: var(--pixel);
-		stroke-width: 2;
-	}
-	.route-head {
-		fill: var(--pixel);
-	}
 	.route-on .close-mail:not(.arrived) {
 		background-size: 0% 100%;
 		color: var(--ink);
@@ -979,30 +862,8 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			--i: 3;
 		}
 	}
-	/* Scroll motion, both ways. The script adds .rv, then .in near the bottom of the screen
-	   and .on at the route head's line; scrolling back up removes them, so everything replays.
-	   Without the script (or with reduced motion) nothing is hidden. */
+	/* Home-only scroll motion; the shared .rv reveal lives in global.css. */
 	@media (prefers-reduced-motion: no-preference) {
-		.rv {
-			transition:
-				opacity var(--dur-3) var(--ease-out),
-				translate var(--dur-3) var(--ease-out),
-				clip-path var(--dur-3) var(--ease-out);
-			transition-delay: calc(var(--k, 0) * 90ms);
-		}
-		.rv:not(.in) {
-			opacity: 0;
-			translate: 0 28px;
-		}
-		/* Headings wipe in from the left when the route reaches them. */
-		h2.rv {
-			clip-path: inset(0 0 0 0);
-		}
-		h2.rv:not(.on) {
-			opacity: 1;
-			translate: -12px 0;
-			clip-path: inset(0 100% 0 0);
-		}
 		/* The stance lights word by word as the route passes it. */
 		.lead.rv:not(.in) {
 			opacity: 1;
@@ -1035,21 +896,6 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		}
 		.entry.rv.on .when::before {
 			scale: 1;
-		}
-	}
-	@keyframes settle {
-		from {
-			scale: 0.4;
-			opacity: 0;
-		}
-		60% {
-			opacity: 1;
-		}
-	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			translate: 0 20px;
 		}
 	}
 

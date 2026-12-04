@@ -5,7 +5,7 @@ const { lang } = Astro.props as { lang: Lang };
 ---
 
 <header class="page-head">
-	<h1>{t(lang, 'newsletter.confirmed.title')}</h1>
+	<h1>{t(lang, 'newsletter.confirmed.title')}<span class="sq" aria-hidden="true"></span></h1>
 	<p class="lede">{t(lang, 'newsletter.confirmed.body')}</p>
 </header>
 <p><a class="action" href={localizePath('/blog', lang)}>{t(lang, 'newsletter.confirmed.back')}</a></p>

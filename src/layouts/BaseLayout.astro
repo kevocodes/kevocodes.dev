@@ -42,6 +42,27 @@ const lang = langFromUrl(Astro.url);
 			<Footer lang={lang} />
 		</div>
 		<script>
+			import { reveal, route } from '../lib/motion';
+
+			reveal();
+
+			// Inner pages: the route leaves the title's square, runs down the column's gutter
+			// and turns into the block marked data-route-end (or the column's last block).
+			const page = document.querySelector<HTMLElement>('main.reading');
+			const sq = page?.querySelector('.page-head .sq');
+			const title = page?.querySelector('.page-head h1');
+			if (page && sq && title) {
+				route({
+					root: page,
+					start: sq,
+					end:
+						page.querySelector<HTMLElement>('[data-route-end]') ??
+						([...page.children].filter((el) => !['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)).at(-1) as HTMLElement),
+					gutter: () => parseFloat(getComputedStyle(page).paddingLeft) / 2,
+					turn: (h) => title.getBoundingClientRect().bottom - h.top,
+				});
+			}
+
 			// Keep the reading column a whole number of cells tall so the footer stays on the lattice.
 			const main = document.querySelector<HTMLElement>('main.reading');
 			const world = document.querySelector<HTMLElement>('.world');

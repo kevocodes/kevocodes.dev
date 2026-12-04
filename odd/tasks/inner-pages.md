@@ -1,0 +1,38 @@
+Objective: bring every page other than the home up to the home's pixel-grid design, and render the RSS feed as a branded page in browsers.
+Branch: feat/site (fast-forward main, deploy through Dokploy) · Delivery: ask-on-risk · Checks: pnpm check, pnpm test, pnpm build, Playwright at 360/390/768/1440 in EN and ES, light and dark.
+
+## Specs
+
+- S1. Scope, user words (2026-12-04): "siento que elhome esta excelente, ahora al resto de la web quiero hacerlo asi de ogual de impresionante!" Approved direction: "Dale demosle asi, para que toda la app sea increible!"
+- S2. Shared inner-page system, built once and used by every inner page:
+  - A giant title snapped to the cell grid that ends in the pixel square, like the wordmark.
+  - The blue route line with the pixel head that follows scroll.
+  - The same two-way scroll reveals as the home (`data-rv`, `.in` / `.on`).
+  - Respects prefers-reduced-motion and works without JavaScript.
+- S3. Blog index and post:
+  - On the post, the route line shows reading progress and ends at the end mark.
+  - The table of contents uses the pixel marker.
+  - A blue-block subscribe call, in the style of the home's contact block.
+- S4. Designed empty states for Blog and Talks; production has no posts and no talks yet. Each empty state includes the newsletter signup. Never invent talks or posts. Also fix the empty table rows on Talks, which look like an error.
+- S5. Newsletter page: the form in the style of the home's blue block. The confirmation page matches it.
+- S6. 404: a visual play on the grid, with the square out of its cell. It currently shows both languages at once.
+- S7. RSS, user words: "aqui ver que pasa con esta pagina". Today /rss.xml shows "This XML file does not appear to have any style information associated with it." Browsers must render a branded page that explains the feed and lists the posts; feed readers keep getting valid RSS. Applies to /rss.xml and /es/rss.xml.
+- S8. The projects pages (/projects and /projects/[slug]) use the same system. They are not linked from the nav until the owner picks real projects.
+
+## Tasks
+
+- [ ] T1 (S7) RSS XSL stylesheet for both feeds. Route: inline.
+- [ ] T2 (S2) Shared inner-page system: page hero, route line, reveals. Route: inline.
+- [ ] T3 (S3, S4) Blog index with its empty state, plus the post page. Route: inline.
+- [ ] T4 (S4) Talks with its empty state. Route: inline.
+- [ ] T5 (S5) Newsletter page and its confirmation page. Route: inline.
+- [ ] T6 (S6) 404 page. Route: inline.
+- [ ] T7 (S8) Projects index and project page. Route: inline.
+
+Route evidence: one parent session, units of one component each, sequential; no writer trigger applies (no parallel units launched together, no context backstop yet).
+
+## Log
+
+- L1 (2026-12-04) User: "si, hacelo vos cuando cambie el CV. Ahora bien, siento que elhome esta excelente, ahora al resto de la web quiero hacerlo asi de ogual de impresionante!"
+- L2 Audit: the inner pages share a plain H1 + rule + panel. They lack the grid-snapped type, route line, reveals and blue blocks. In production, Blog, Talks and Projects are empty, so the empty state is the first impression. Talks renders empty table rows.
+- L3 (2026-12-04) User approved the direction: "Dale demosle asi, para que toda la app sea increible! nada más que aqui ver que pasa con esta pagina" (screenshots: footer RSS link, then the raw XML at kevocodes.dev/rss.xml).
