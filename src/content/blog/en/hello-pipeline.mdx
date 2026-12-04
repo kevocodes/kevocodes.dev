@@ -1,0 +1,58 @@
+---
+title: 'Pipeline fixture: every post feature in one page'
+description: 'A draft used to exercise the blog pipeline. It is not real content and never ships.'
+pubDate: 2026-12-04
+updatedDate: 2026-12-05
+tags: ['fixture', 'mdx']
+draft: true
+---
+
+This page is a **pipeline fixture**, not a real post. It exists to exercise headings, code, callouts, tables and links, and it is excluded from production builds.
+
+## Headings feed the table of contents
+
+Both second and third level headings appear in the contents on wide screens.
+
+### A third level heading
+
+Body text sits in a calm column of about 68 characters, so long lines never wear the reader out. Here is [a link to the home page](/) inside a sentence.
+
+## Code with a filename
+
+```ts title="retry.ts"
+export async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+	let last: unknown;
+	for (let i = 0; i < attempts; i++) {
+		try {
+			return await fn();
+		} catch (error) {
+			last = error;
+		}
+	}
+	throw last;
+}
+```
+
+A block without a filename:
+
+```bash
+pnpm build
+```
+
+## Callouts
+
+<Callout type="note">A note carries extra context that is useful but not required.</Callout>
+
+<Callout type="warning">A warning flags something that can break if it is ignored.</Callout>
+
+## A table
+
+| Feature | Where it shows up |
+| --- | --- |
+| Table of contents | Sticky, wide screens only |
+| Copy button | Every code block |
+| Reading progress | Top of the page |
+
+## The end
+
+The pixel square after this section is the end mark.

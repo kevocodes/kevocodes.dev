@@ -1,9 +1,10 @@
 ---
+import PostList from './PostList.astro';
+import { getPosts } from '../lib/blog';
 import { localizePath, t, type Lang } from '../i18n/ui';
 
 const { lang } = Astro.props as { lang: Lang };
-// Posts arrive with the content pipeline (T2).
-const posts: { title: string; href: string }[] = [];
+const posts = (await getPosts(lang)).slice(0, 5);
 ---
 
 <h1>{t(lang, 'site.description')}</h1>
@@ -12,11 +13,10 @@ const posts: { title: string; href: string }[] = [];
 <h2>{t(lang, 'home.latest')}</h2>
 {
 	posts.length ? (
-		<ul class="posts">
-			{posts.map((p) => (
-				<li><a href={p.href}>{p.title}</a></li>
-			))}
-		</ul>
+		<>
+			<PostList lang={lang} posts={posts} />
+			<p><a href={localizePath('/blog', lang)}>{t(lang, 'home.allPosts')}</a></p>
+		</>
 	) : (
 		<p class="empty">{t(lang, 'home.empty')}</p>
 	)

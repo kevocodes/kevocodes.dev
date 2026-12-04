@@ -8,9 +8,11 @@ interface Props {
 	title: string;
 	description: string;
 	langs?: Lang[];
+	/** Path or URL of the social image; defaults to the site card. */
+	image?: string;
 }
 
-const { title, description, langs = ['en', 'es'] } = Astro.props;
+const { title, description, langs = ['en', 'es'], image } = Astro.props;
 const lang = langFromUrl(Astro.url);
 ---
 
@@ -23,7 +25,7 @@ const lang = langFromUrl(Astro.url);
 				if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 			} catch (e) {}
 		</script>
-		<BaseHead title={title} description={description} langs={langs} />
+		<BaseHead title={title} description={description} langs={langs} image={image} />
 	</head>
 	<body>
 		<a class="skip" href="#main">{t(lang, 'skip')}</a>

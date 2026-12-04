@@ -1,0 +1,40 @@
+---
+import { langFromUrl, t } from '../i18n/ui';
+
+interface Props {
+	type?: 'note' | 'warning';
+}
+
+const { type = 'note' } = Astro.props;
+const lang = langFromUrl(Astro.url);
+---
+
+<aside class:list={['callout', type]}>
+	<p class="label"><span class="sep" aria-hidden="true"></span>{t(lang, `callout.${type}`)}</p>
+	<div class="body"><slot /></div>
+</aside>
+
+<style>
+	.callout {
+		margin-block: var(--space-6);
+		padding: var(--space-4) var(--space-6);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		background: var(--surface-raised);
+	}
+	.warning {
+		border-color: var(--pixel);
+		background: color-mix(in srgb, var(--pixel) 8%, var(--surface));
+	}
+	.label {
+		margin: 0 0 var(--space-1);
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+	.label .sep {
+		margin-left: 0;
+	}
+	.body :global(p:last-child) {
+		margin-bottom: 0;
+	}
+</style>

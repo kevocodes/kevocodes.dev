@@ -1,0 +1,86 @@
+---
+import PostList from './PostList.astro';
+import { getPosts, tagHref, tagsOf } from '../lib/blog';
+import { localizePath, t, type Lang } from '../i18n/ui';
+
+const { lang, tag } = Astro.props as { lang: Lang; tag?: string };
+const all = await getPosts(lang);
+const posts = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
+const tags = tagsOf(all);
+const blog = localizePath('/blog', lang);
+---
+
+<h1>{tag ? t(lang, 'blog.tagTitle').replace('{tag}', tag) : t(lang, 'blog.title')}</h1>
+
+<div id="search" class="search" hidden data-pagefind-ignore>
+	<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+</div>
+
+{
+	tags.length > 0 && (
+		<nav class="tags" aria-label={t(lang, 'blog.tags')}>
+			<ul>
+				<li><a href={blog} aria-current={tag ? undefined : 'page'}>{t(lang, 'blog.all')}</a></li>
+				{tags.map((x) => (
+					<li><a href={tagHref(lang, x)} aria-current={x === tag ? 'page' : undefined}>{x}</a></li>
+				))}
+			</ul>
+		</nav>
+	)
+}
+
+{posts.length ? <PostList lang={lang} posts={posts} detailed /> : <p class="empty">{t(lang, 'blog.empty')}</p>}
+
+<p class="meta rss"><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'}>{t(lang, 'blog.rss')}</a></p>
+
+<script>
+	// Search needs the Pagefind bundle written at build time and JS; otherwise the box stays hidden.
+	const box = document.getElementById('search');
+	if (box) {
+		const s = document.createElement('script');
+		s.src = '/pagefind/pagefind-ui.js';
+		s.onload = () => {
+			// @ts-expect-error global injected by pagefind-ui.js
+			new PagefindUI({ element: '#search', showImages: false, showSubResults: false, resetStyles: false });
+			box.hidden = false;
+		};
+		document.head.append(s);
+	}
+</script>
+
+<style>
+	.search {
+		margin-bottom: var(--space-6);
+		--pagefind-ui-scale: 0.9;
+		--pagefind-ui-primary: var(--pixel);
+		--pagefind-ui-text: var(--ink);
+		--pagefind-ui-background: var(--surface);
+		--pagefind-ui-border: var(--line);
+		--pagefind-ui-border-width: 1px;
+		--pagefind-ui-border-radius: 8px;
+		--pagefind-ui-font: var(--font-sans);
+	}
+	.tags ul {
+		list-style: none;
+		margin: 0 0 var(--space-8);
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		font-size: 0.875rem;
+	}
+	.tags a {
+		display: inline-block;
+		padding-block: var(--space-2);
+		color: var(--ink);
+	}
+	.tags a[aria-current='page'] {
+		text-decoration: underline;
+		text-decoration-color: var(--pixel);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.4em;
+	}
+	.rss {
+		margin-top: var(--space-8);
+	}
+</style>

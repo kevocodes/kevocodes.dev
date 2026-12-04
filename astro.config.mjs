@@ -11,6 +11,32 @@ export default defineConfig({
 		locales: ['en', 'es'],
 		routing: { prefixDefaultLocale: false },
 	},
+	markdown: {
+		shikiConfig: {
+			themes: { light: 'github-light', dark: 'github-dark' },
+			defaultColor: false,
+			transformers: [
+				{
+					// Wrap every block so a filename label and a copy button can sit above the <pre>.
+					root(root) {
+						const i = root.children.findIndex((n) => n.type === 'element' && n.tagName === 'pre');
+						if (i < 0) return;
+						const title = this.options.meta?.__raw?.match(/title="([^"]+)"/)?.[1];
+						/** @type {any[]} */
+						const caption = title
+							? [{ type: 'element', tagName: 'div', properties: { class: 'code-title' }, children: [{ type: 'text', value: title }] }]
+							: [];
+						root.children[i] = /** @type {any} */ ({
+							type: 'element',
+							tagName: 'div',
+							properties: { class: 'code-block' },
+							children: [...caption, root.children[i]],
+						});
+					},
+				},
+			],
+		},
+	},
 	integrations: [
 		mdx(),
 		sitemap({

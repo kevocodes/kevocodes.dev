@@ -1,0 +1,58 @@
+---
+title: 'Fixture del pipeline: todas las funciones de un post en una página'
+description: 'Un borrador para probar el pipeline del blog. No es contenido real y nunca se publica.'
+pubDate: 2026-12-04
+updatedDate: 2026-12-05
+tags: ['fixture', 'mdx']
+draft: true
+---
+
+Esta página es un **fixture del pipeline**, no un post real. Sirve para probar títulos, código, avisos, tablas y enlaces, y se excluye de los builds de producción.
+
+## Los títulos alimentan la tabla de contenidos
+
+Los títulos de segundo y tercer nivel aparecen en el índice en pantallas anchas.
+
+### Un título de tercer nivel
+
+El texto vive en una columna tranquila de unos 68 caracteres, para que las líneas largas no cansen. Aquí hay [un enlace al inicio](/es) dentro de una frase.
+
+## Código con nombre de archivo
+
+```ts title="retry.ts"
+export async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+	let last: unknown;
+	for (let i = 0; i < attempts; i++) {
+		try {
+			return await fn();
+		} catch (error) {
+			last = error;
+		}
+	}
+	throw last;
+}
+```
+
+Un bloque sin nombre de archivo:
+
+```bash
+pnpm build
+```
+
+## Avisos
+
+<Callout type="note">Una nota aporta contexto útil pero no imprescindible.</Callout>
+
+<Callout type="warning">Una advertencia señala algo que puede romperse si se ignora.</Callout>
+
+## Una tabla
+
+| Función | Dónde aparece |
+| --- | --- |
+| Tabla de contenidos | Fija, solo en pantallas anchas |
+| Botón de copiar | En cada bloque de código |
+| Progreso de lectura | Arriba de la página |
+
+## El final
+
+El cuadrado de píxel después de esta sección es la marca de cierre.

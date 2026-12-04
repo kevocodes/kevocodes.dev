@@ -1,0 +1,71 @@
+---
+import { formatDate, postHref, readingMinutes, slugOf } from '../lib/blog';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	posts: { id: string; body?: string; data: { title: string; description: string; pubDate: Date; tags: string[]; draft: boolean } }[];
+	/** Show description and tags (blog index); home shows title and date only. */
+	detailed?: boolean;
+}
+
+const { lang, posts, detailed = false } = Astro.props;
+---
+
+<ul class="post-list">
+	{
+		posts.map((p) => (
+			<li>
+				<a class="title" href={postHref(lang, slugOf(p.id))}>{p.data.title}</a>
+				{detailed && <p class="desc">{p.data.description}</p>}
+				<p class="meta">
+					<time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate, lang)}</time>
+					{detailed && (
+						<>
+							<span class="sep" aria-hidden="true" />
+							{t(lang, 'post.readingTime').replace('{n}', String(readingMinutes(p.body)))}
+							{p.data.tags.map((tag) => (
+								<>
+									<span class="sep" aria-hidden="true" />
+									{tag}
+								</>
+							))}
+						</>
+					)}
+				</p>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.post-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		padding-block: var(--space-4);
+		border-bottom: 1px solid var(--line);
+	}
+	li:first-child {
+		padding-top: 0;
+	}
+	.title {
+		font-weight: 600;
+		font-size: 1.125rem;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.title:hover {
+		color: var(--link);
+		text-decoration: underline;
+	}
+	.desc {
+		margin: var(--space-1) 0 var(--space-2);
+		color: var(--ink);
+	}
+	.meta {
+		margin: var(--space-1) 0 0;
+	}
+</style>
