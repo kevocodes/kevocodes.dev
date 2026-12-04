@@ -37,6 +37,7 @@ A software engineer who builds whole products, frontend to infrastructure and AI
 
 - Pages: home (it is also the about page; `/about` redirects to it), blog index, post, talks, newsletter, 404, in both languages. A dev-only `/preview/projects` shows the home with sample projects.
 - Newsletter: double opt-in, one list per language.
+- CV download: the home's contact section links the CV in the page's language (`public/cv/kevin-escobar-cv-{en,es}.pdf`). These are the public copies built with `make web` in the `kevocodes/cv` repo, which leaves out the phone number. Added 2026-12-04 at the owner's request.
 - Constraints: fast on slow connections, works without JavaScript for reading, accessible (WCAG 2.2 AA).
 - Undecided: whether posts get comments (giscus is planned), and the newsletter cadence.
 
@@ -49,7 +50,7 @@ A software engineer who builds whole products, frontend to infrastructure and AI
 - Design system source of truth: the kevocodes-brand repository (`design-system/project/README.md`). It defines the colour tokens, the Sora and JetBrains Mono typography, and the pixel-square motif.
 - Personality: pragmatic, precise, approachable, curious. Never cold, corporate or hype.
 - No tagline yet, on purpose: do not invent one.
-- The brand is about the craft, never about a job, an employer or a job search. The owner's face is never the protagonist.
+- The brand is about the craft, never about a job, an employer or a job search. The one exception is the CV download in the contact section, which the owner asked for. The owner's face is never the protagonist.
 - Only actively used networks are linked: GitHub and LinkedIn today.
 
 ## Evidence on Hand

@@ -212,6 +212,10 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 			{email}
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 		</a>
+		<a class="close-cv" href={`/cv/kevin-escobar-cv-${lang}.pdf`} download hreflang={lang} data-umami-event="cv-download" data-umami-event-lang={lang}>
+			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v13M5 10l7 7 7-7M4 21h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+			{t(lang, 'home.cv')}
+		</a>
 	</section>
 </div>
 
@@ -927,6 +931,21 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		background-size: 0% 100%;
 		color: var(--surface);
 	}
+	.close-cv {
+		grid-column: 2 / -2;
+		grid-row: 7 / span 2;
+		align-self: center;
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-weight: 600;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.close-cv:hover {
+		color: var(--link);
+	}
 
 	/* ---- Motion ---- */
 	@media (prefers-reduced-motion: no-preference) {
@@ -1165,6 +1184,9 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		}
 		.close-mail {
 			grid-row: 4 / span 2;
+		}
+		.close-cv {
+			grid-row: 6 / span 2;
 		}
 	}
 	@media (min-width: 1024px) {
