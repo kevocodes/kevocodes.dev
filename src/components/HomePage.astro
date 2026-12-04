@@ -154,7 +154,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	}
 
 	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')}>
-		<p class="lead">
+		<p class="lead" style={`--n:${t(lang, 'home.stance.lead').split(' ').length}`}>
 			{t(lang, 'home.stance.lead').split(' ').map((w, i) => <span class="w" style={`--i:${i}`}>{w} </span>)}
 		</p>
 		<p class="rest">{t(lang, 'home.stance.rest')}</p>
@@ -818,7 +818,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	.stance::after {
 		content: '';
 		grid-column: 1;
-		grid-row: 18;
+		grid-row: 11;
 	}
 
 	/* ---- Writing ---- */
@@ -945,17 +945,18 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) {
 			/* The stance is read word by word: each word lights up as the section scrolls through. */
-			.stance {
+			/* Timed on the lead itself: the whole line is lit while it sits in the top half of the screen. */
+			.lead {
 				view-timeline-name: --stance;
 			}
 			.home > section.stance > .lead {
 				animation: none;
 			}
 			.lead .w {
-				color: color-mix(in srgb, var(--ink) 18%, transparent);
+				color: color-mix(in srgb, var(--ink) 30%, transparent);
 				animation: light linear both;
 				animation-timeline: --stance;
-				animation-range: cover calc(18% + var(--i) * 3%) cover calc(26% + var(--i) * 3%);
+				animation-range: cover calc(10% + var(--i) / var(--n) * 30%) cover calc(20% + var(--i) / var(--n) * 30%);
 			}
 		}
 	}
