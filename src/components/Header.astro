@@ -37,6 +37,9 @@ const current = stripLang(path);
 		}
 		<nav aria-label={t(lang, 'nav.label')}>
 			<ul>
+				<li>
+					<a href={homeHref} aria-current={current === '/' ? 'page' : undefined}>{t(lang, 'nav.home')}</a>
+				</li>
 				{nav.map(([href, key]) => (
 					<li>
 						<a href={localizePath(href, lang)} aria-current={current === href || current.startsWith(href + '/') ? 'page' : undefined}>
@@ -135,6 +138,8 @@ const current = stripLang(path);
 	}
 	nav {
 		grid-area: nav;
+		/* On phones the links may run into the right gutter cell, so five fit in one row. */
+		margin-right: calc(var(--cell) * -1);
 	}
 	@media (min-width: 700px) {
 		nav {
@@ -157,8 +162,15 @@ const current = stripLang(path);
 		margin: 0;
 		padding: 0;
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0 var(--space-6);
+		gap: 0 var(--space-3);
+		/* One row always: on very narrow phones it scrolls sideways instead of wrapping. */
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	@media (min-width: 700px) {
+		nav ul {
+			gap: 0 var(--space-6);
+		}
 	}
 	nav a,
 	.switch {
