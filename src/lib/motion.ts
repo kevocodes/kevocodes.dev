@@ -96,7 +96,7 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 		const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
 		// A page that barely scrolls, or whose end block is already on screen, draws the whole route as it opens.
 		if (document.documentElement.scrollHeight - innerHeight < LEAD) return total;
-		if (h.top + scrollY + ym < innerHeight * 0.85) return total;
+		if (h.top + scrollY + ym < innerHeight * 0.95) return total;
 		if (scrollY <= 0) return 0;
 		if (scrollY < LEAD) return (scrollY / LEAD) * head0;
 		// The tip races down until it reaches a reading line at 55% of the viewport, then rides it,

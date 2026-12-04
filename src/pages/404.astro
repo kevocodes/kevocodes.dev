@@ -1,65 +1,115 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { t } from '../i18n/ui';
+import { langFromUrl, localizePath, t } from '../i18n/ui';
+
+// Rendered per request so the page speaks the language of the missing URL (/es/... gets Spanish).
+export const prerender = false;
+
+const lang = langFromUrl(Astro.url);
 ---
 
-<BaseLayout title={`${t('en', 'notfound.title')} · kevocodes`} description={t('en', 'notfound.body')} langs={['en']}>
+<BaseLayout title={`${t(lang, 'notfound.title')} · kevocodes`} description={t(lang, 'notfound.body')} langs={[lang]} noindex>
 	<header class="page-head">
-		<h1>{t('en', 'notfound.title')}<span class="sq" aria-hidden="true"></span></h1>
+		<h1>{t(lang, 'notfound.title')}<span class="sq hole" aria-hidden="true"></span></h1>
+		<p class="lede">{t(lang, 'notfound.body')}</p>
 	</header>
 
-	<div class="langs">
-		<section>
-			<p>{t('en', 'notfound.body')}</p>
-			<p><a class="go" href="/">{t('en', 'notfound.home')}</a></p>
-		</section>
-		<section lang="es">
-			<h2>{t('es', 'notfound.title')}</h2>
-			<p>{t('es', 'notfound.body')}</p>
-			<p><a class="go" href="/es">{t('es', 'notfound.home')}</a></p>
-		</section>
+	<!-- The title's pixel fell out of its cell; pointing at the way home puts it back. -->
+	<div class="field" aria-hidden="true">
+		<span class="lost"></span>
 	</div>
 
-	<span class="lost" aria-hidden="true"></span>
+	<a class="go" href={localizePath('/', lang)} data-route-end>
+		{t(lang, 'notfound.home')}
+		<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+	</a>
 </BaseLayout>
 
 <style>
-	.langs {
-		max-width: none;
-		display: grid;
-		gap: var(--cell);
-	}
-	@media (min-width: 40rem) {
-		.langs {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	.langs h2 {
-		margin: 0 0 var(--space-3);
-		font-size: 1.25rem;
-	}
-	.go {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 var(--space-4);
-		color: var(--ink);
-		text-decoration: none;
-		background: var(--surface-raised);
-		border: 1px solid var(--line);
-	}
-	.go:hover {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--surface);
+	/* The title ends in an empty slot instead of the brand pixel. */
+	.page-head .hole {
+		background: transparent;
+		box-shadow: inset 0 0 0 2px var(--pixel);
 	}
 
-	/* The one live cell slipped half a cell off the lattice. */
+	/* A patch of lattice, six cells by three, with the pixel lying off the grid. */
+	.field {
+		position: relative;
+		max-width: none;
+		width: calc(var(--cell) * 6);
+		height: calc(var(--cell) * 3);
+		background-image:
+			linear-gradient(to right, var(--line) 1px, transparent 1px),
+			linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+		background-size: var(--cell) var(--cell);
+		box-shadow:
+			inset -1px 0 0 var(--line),
+			inset 0 -1px 0 var(--line);
+	}
 	.lost {
-		display: block;
-		margin: calc(var(--cell) * 1.5) 0 0 calc(var(--cell) * 3.5);
-		width: calc(var(--cell) - 1px);
-		height: calc(var(--cell) - 1px);
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: var(--cell);
+		height: var(--cell);
 		background: var(--pixel);
+		translate: calc(var(--cell) * 3.45) calc(var(--cell) * 1.3);
+		rotate: 14deg;
+	}
+	/* Pointing at the way home snaps the pixel back into a cell. */
+	:global(main:has(.go:hover, .go:focus-visible)) .lost {
+		translate: calc(var(--cell) * 4) var(--cell);
+		rotate: 0deg;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.lost {
+			transition:
+				translate var(--dur-3) cubic-bezier(0.34, 1.56, 0.64, 1),
+				rotate var(--dur-3) cubic-bezier(0.34, 1.56, 0.64, 1);
+			animation: drift 3.2s var(--ease-in-out) infinite alternate;
+		}
+		:global(main:has(.go:hover, .go:focus-visible)) .lost {
+			animation: none;
+		}
+	}
+	@keyframes drift {
+		to {
+			rotate: 8deg;
+		}
+	}
+
+	/* The way home: the blue block, filled when the route arrives. */
+	.go {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		max-width: calc(var(--cell) * 12);
+		min-height: calc(var(--cell) * 2);
+		margin-top: var(--cell);
+		padding-inline: calc(var(--cell) * 0.4);
+		background: linear-gradient(var(--pixel), var(--pixel)) no-repeat left / 100% 100%;
+		color: var(--on-pixel);
+		font-weight: 700;
+		font-size: clamp(1rem, calc(var(--cell) * 0.4), 1.5rem);
+		text-decoration: none;
+	}
+	.go:hover {
+		background-color: var(--ink);
+		background-size: 0% 100%;
+		color: var(--surface);
+	}
+	:global(.route-on) .go:not(.arrived, :hover) {
+		background-size: 0% 100%;
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.go {
+			transition:
+				background-size var(--dur-3) var(--ease-out),
+				background-color var(--dur-2) var(--ease-out),
+				color var(--dur-3) var(--ease-out),
+				box-shadow var(--dur-3) var(--ease-out);
+		}
 	}
 </style>
