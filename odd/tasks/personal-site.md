@@ -22,7 +22,7 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - [x] T2 (S1, S2, S3) Content pipeline: MDX collections paired by translation, Shiki brand theme, RSS, sitemap + hreflang, Pagefind, OG images. Route: inline.
 - [x] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
 - [x] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
-- [~] T5 (S4) Umami analytics and giscus comments. Umami done (99bcf09, delegated). giscus is blocked on the GitHub repo visibility decision.
+- [x] T5 (S4) Umami analytics and giscus comments. Umami 99bcf09 (delegated); giscus inline.
 - [x] T6 (S8) CI: GitHub Actions quality gates and dependency updates. Route: inline.
 - [ ] T7 (S4) Deploy: Dockerfile, Dokploy apps (site, Listmonk, Umami, Postgres), domains, backups. Needs Dokploy access from the user. Route: inline.
 - [ ] T8 (S7) Design polish with the approved skills (installed: Emil Kowalski web skills, Impeccable 4.13.1 in .claude/skills). Route: inline.
@@ -62,3 +62,6 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
     - Rate limit is per process.
     - Check proxy client IP forwarding on Dokploy (T7).
 - L11 Umami verified: E2E against a local Umami 2.20.2 recorded a pageview and a newsletter-submit event; no tracker when the env is unset. The Umami vars are build-time, so T7 needs them as Docker build args. Pending user decision: public or private GitHub repo (giscus needs a public repo with Discussions).
+- L12 User: "Público, dale". Created public repo https://github.com/kevocodes/kevocodes.dev with Discussions on; pushed main and feat/site.
+  - giscus uses the Announcements category and one thread per slug, shared by both languages. It lazy-loads and syncs with the theme.
+  - The user must install the giscus GitHub App on the repo.

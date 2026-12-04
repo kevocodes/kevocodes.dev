@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Callout from './Callout.astro';
 import EndMark from './EndMark.astro';
 import NewsletterForm from './NewsletterForm.astro';
+import Comments from './Comments.astro';
 import { formatDate, getPosts, getTranslations, neighbors, postHref, readingMinutes, slugOf, tagHref } from '../lib/blog';
 import { t, type Lang } from '../i18n/ui';
 import { blogPosting, breadcrumbs } from '../lib/jsonld';
@@ -86,6 +87,7 @@ const jsonld = [
 	<!-- After the end mark: the newsletter CTA, then whatever a caller slots in (comments, T5). -->
 	<div class="after-end-mark" data-pagefind-ignore>
 		<NewsletterForm lang={lang} />
+		<Comments lang={lang} slug={slug} />
 		<slot name="after-end-mark" />
 	</div>
 

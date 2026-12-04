@@ -1,0 +1,78 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	/** Shared by a post and its translation, so both languages use one thread. */
+	slug: string;
+}
+
+const { lang, slug } = Astro.props;
+---
+
+<section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
+	<h2 id="comments-title">{t(lang, 'comments.title')}</h2>
+	<noscript><p class="meta">{t(lang, 'comments.noscript')}</p></noscript>
+	<div
+		class="giscus-host"
+		data-repo="kevocodes/kevocodes.dev"
+		data-repo-id="R_kgDOWGezHA"
+		data-category="Announcements"
+		data-category-id="DIC_kwDOWGezHM4DMoir"
+		data-term={slug}
+		data-lang={lang}
+	>
+	</div>
+</section>
+
+<script>
+	// giscus loads only when the reader nears the comments, and follows the site theme.
+	const host = document.querySelector<HTMLElement>('.giscus-host');
+	const themeOf = () => {
+		const set = document.documentElement.dataset.theme;
+		const dark = set ? set === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+		return dark ? 'dark' : 'light';
+	};
+	if (host) {
+		const load = () => {
+			const s = document.createElement('script');
+			s.src = 'https://giscus.app/client.js';
+			s.async = true;
+			s.crossOrigin = 'anonymous';
+			const attrs: Record<string, string> = {
+				repo: host.dataset.repo!,
+				'repo-id': host.dataset.repoId!,
+				category: host.dataset.category!,
+				'category-id': host.dataset.categoryId!,
+				mapping: 'specific',
+				term: host.dataset.term!,
+				strict: '1',
+				'reactions-enabled': '1',
+				'emit-metadata': '0',
+				'input-position': 'top',
+				theme: themeOf(),
+				lang: host.dataset.lang!,
+				loading: 'lazy',
+			};
+			for (const [k, v] of Object.entries(attrs)) s.setAttribute(`data-${k}`, v);
+			host.append(s);
+		};
+		new IntersectionObserver((entries, io) => {
+			if (entries.some((e) => e.isIntersecting)) {
+				io.disconnect();
+				load();
+			}
+		}, { rootMargin: '600px' }).observe(host);
+
+		new MutationObserver(() => {
+			const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+			frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: themeOf() } } }, 'https://giscus.app');
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+	}
+</script>
+
+<style>
+	.comments {
+		margin-top: var(--space-16);
+	}
+</style>
