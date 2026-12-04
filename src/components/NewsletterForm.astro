@@ -30,7 +30,7 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 		<label for={`${id}-email`}>{t(lang, 'newsletter.email')}</label>
 		<div class="row">
 			<input id={`${id}-email`} name="email" type="email" required autocomplete="email" inputmode="email" spellcheck="false" aria-describedby={`${id}-status`} aria-invalid={status === 'invalid' ? 'true' : undefined} />
-			<button type="submit">{t(lang, 'newsletter.submit')}</button>
+			<button type="submit" data-umami-event="newsletter-submit" data-umami-event-lang={lang}>{t(lang, 'newsletter.submit')}</button>
 		</div>
 
 		{

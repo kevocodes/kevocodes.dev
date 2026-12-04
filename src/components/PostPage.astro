@@ -81,7 +81,7 @@ const jsonld = [
 		}
 	</div>
 
-	<p class="md-link" data-pagefind-ignore><a href={`${path}.md`} type="text/markdown">{t(lang, 'post.markdown')}</a></p>
+	<p class="md-link" data-pagefind-ignore><a href={`${path}.md`} type="text/markdown" data-umami-event="read-as-markdown" data-umami-event-lang={lang}>{t(lang, 'post.markdown')}</a></p>
 
 	<!-- After the end mark: the newsletter CTA, then whatever a caller slots in (comments, T5). -->
 	<div class="after-end-mark" data-pagefind-ignore>

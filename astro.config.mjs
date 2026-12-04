@@ -12,6 +12,9 @@ export default defineConfig({
 		schema: {
 			LISTMONK_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
 			LISTMONK_LIST_EN: envField.string({ context: 'server', access: 'secret', optional: true }),
+			// Public by design: they end up in the page HTML. Unset = no tracker (dev, CI).
+			PUBLIC_UMAMI_URL: envField.string({ context: 'client', access: 'public', optional: true }),
+			PUBLIC_UMAMI_WEBSITE_ID: envField.string({ context: 'client', access: 'public', optional: true }),
 			LISTMONK_LIST_ES: envField.string({ context: 'server', access: 'secret', optional: true }),
 		},
 	},

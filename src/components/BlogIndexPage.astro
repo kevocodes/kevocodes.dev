@@ -34,7 +34,7 @@ const blog = localizePath('/blog', lang);
 
 {posts.length ? <PostList lang={lang} posts={posts} detailed /> : <p class="empty">{t(lang, 'blog.empty')}</p>}
 
-<p class="meta rss"><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'}>{t(lang, 'blog.rss')}</a></p>
+<p class="meta rss"><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'} data-umami-event="rss-click" data-umami-event-lang={lang}>{t(lang, 'blog.rss')}</a></p>
 
 <script>
 	// Search needs the Pagefind bundle written at build time and JS; otherwise the box stays hidden.

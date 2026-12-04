@@ -9,7 +9,7 @@ const { lang } = Astro.props as { lang: Lang };
 		<ul>
 			<li><a href="https://github.com/kevocodes" rel="me">GitHub</a></li>
 			<li><a href="https://linkedin.com/in/kevocodes" rel="me">LinkedIn</a></li>
-			<li><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'}>{t(lang, 'footer.rss')}</a></li>
+			<li><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'} data-umami-event="rss-click" data-umami-event-lang={lang}>{t(lang, 'footer.rss')}</a></li>
 			<li><a href={localizePath('/newsletter', lang)}>{t(lang, 'footer.newsletter')}</a></li>
 		</ul>
 		<span class="end-mark" aria-hidden="true"></span>

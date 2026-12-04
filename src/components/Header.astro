@@ -40,7 +40,7 @@ const current = stripLang(path);
 		</nav>
 		<div class="tools">
 			{langs.includes(other) && (
-				<a class="switch" href={localizePath(path, other)} hreflang={other} lang={other} title={languages[other]}>
+				<a class="switch" data-umami-event="language-switch" data-umami-event-to={other} href={localizePath(path, other)} hreflang={other} lang={other} title={languages[other]}>
 					{other.toUpperCase()}
 				</a>
 			)}

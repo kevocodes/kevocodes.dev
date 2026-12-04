@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import { PUBLIC_UMAMI_URL, PUBLIC_UMAMI_WEBSITE_ID } from 'astro:env/client';
 import { langFromUrl, localizePath, t, type Lang } from '../i18n/ui';
 import { graphJson, person, website } from '../lib/jsonld';
 import '../styles/tokens.css';
@@ -63,3 +64,8 @@ const xDefault = langs.includes('en') ? new URL(localizePath(Astro.url.pathname,
 <Font cssVariable="--font-sora" preload />
 <Font cssVariable="--font-jetbrains" />
 <meta name="generator" content={Astro.generator} />
+{
+	PUBLIC_UMAMI_URL && PUBLIC_UMAMI_WEBSITE_ID && (
+		<script is:inline defer src={`${PUBLIC_UMAMI_URL.replace(/\/$/, '')}/ping.js`} data-website-id={PUBLIC_UMAMI_WEBSITE_ID} data-domains="kevocodes.dev" data-do-not-track="true" />
+	)
+}
