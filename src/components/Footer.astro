@@ -4,7 +4,7 @@ import { localizePath, t, type Lang } from '../i18n/ui';
 const { lang } = Astro.props as { lang: Lang };
 ---
 
-<footer class="site-footer cells">
+<footer class="site-footer cells" data-slot>
 	<div class="inner">
 		<ul>
 			<li><a href="mailto:kevocodes@outlook.com" data-umami-event="contact-email" data-umami-event-from="footer">kevocodes@outlook.com</a></li>
@@ -14,7 +14,7 @@ const { lang } = Astro.props as { lang: Lang };
 			<li><a href={localizePath('/newsletter', lang)}>{t(lang, 'footer.newsletter')}</a></li>
 		</ul>
 	</div>
-	<span class="end-mark" aria-hidden="true"></span>
+	<span class="end-mark slot" aria-hidden="true"></span>
 </footer>
 
 <style>
@@ -55,8 +55,6 @@ const { lang } = Astro.props as { lang: Lang };
 	.end-mark {
 		grid-column: -3 / span 1;
 		grid-row: 2;
-		margin: 1px 0 0 1px;
-		background: var(--pixel);
 	}
 	@media (min-width: 700px) {
 		.end-mark {

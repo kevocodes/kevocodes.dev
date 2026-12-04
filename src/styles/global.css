@@ -271,3 +271,29 @@ html {
 	scrollbar-color: var(--ink-muted) var(--surface);
 	caret-color: var(--pixel);
 }
+
+/* The live cell: ghost by default, lit where the reader is. */
+.slot {
+	margin: 1px 0 0 1px;
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.slot.on {
+	background: var(--pixel);
+	box-shadow: none;
+}
+
+/* Every reading page starts on one lit cell. */
+main.reading {
+	position: relative;
+}
+
+main.reading::before {
+	content: '';
+	position: absolute;
+	left: calc(-1 * var(--cell));
+	top: var(--cell);
+	width: var(--cell);
+	height: var(--cell);
+	background: var(--pixel);
+}

@@ -24,7 +24,7 @@ const current = stripLang(path);
 ---
 
 <header class="site-header cells">
-	<div class="bar">
+	<div class:list={['bar', { home }]}>
 		{
 			home ? (
 				<span class="logo" aria-hidden="true" />
@@ -137,6 +137,16 @@ const current = stripLang(path);
 		nav {
 			justify-self: end;
 			margin-right: var(--cell);
+		}
+		.bar.home {
+			grid-template-columns: 1fr auto;
+			grid-template-areas: 'nav tools';
+		}
+		.bar.home nav {
+			justify-self: start;
+		}
+		.bar.home .logo {
+			display: none;
 		}
 	}
 	nav ul {

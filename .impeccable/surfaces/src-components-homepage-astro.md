@@ -27,11 +27,12 @@ OWN-WORLD:
 STORY: The visitor learns who Kevin is, what he does (four areas, each saying what it holds up) and how he thinks (the stance). Writing and talks come next. The page closes on a contact block: the email copies in one click, plus LinkedIn and GitHub.
 
 FIRST VIEWPORT:
-- Mono nav at the top left.
+- Nav at the top left, set in Sora: a mono nav would be the craft floor's "technical costume".
 - "kevin" in Sora 700, about 40% of the width, with the blue square parked after it as a cursor.
 - The short bio and the long bio below the name.
 - On the right, a 2x2 block of area cells with AI lit.
-- At the bottom left, the lit contact cell with the email and a copy action. This is the primary action.
+- At the bottom left, under the bio, the lit contact cell with the email and a copy action. This is the primary action. The trail drops from the logo square into it.
+- The wordmark's square is snapped to the lattice, so the k stem sits about 0.4 cell right of the text column. This is kept on purpose: the snapped square is the thesis.
 
 FORM: grounded candidate 5 of 7, The pixel grid; seed:c04a1417a2c4b771.
 - Raises: ghost cells and fixed places (seven-segment); mono annotations on leader lines (tensegrity); one continuous lit trail from the intro to contact (neon); interactions displace their neighbours once (ebru).
