@@ -1,5 +1,4 @@
 # Internal links resolve against dist/client/ (--root-dir dist/client in CI).
-include_fragments = true
 max_retries = 3
 retry_wait_time = 5
 timeout = 20

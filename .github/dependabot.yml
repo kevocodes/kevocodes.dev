@@ -10,6 +10,10 @@ updates:
       dev-tooling:
         dependency-type: development
         exclude-patterns: ["astro", "@astrojs/*"]
+    ignore:
+      # astro check does not support TypeScript 7 yet; lift this once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
