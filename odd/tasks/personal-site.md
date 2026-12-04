@@ -14,11 +14,12 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - S5. Newsletter: double opt-in, one list per language, subscribe form on the site through a server endpoint (no Listmonk admin exposed publicly).
 - S6. Brand: use kevocodes-brand tokens, Sora + JetBrains Mono (self-hosted), and the pixel motif as defined in design-system/project/README.md. No clichés and no face as protagonist. Not related to a job or job search.
 - S7. Design skills from the user's tweets ("En esos twits hay skills que pueden servir"). Candidates: Impeccable, Emil Kowalski's skills, Taste Skill, Hallmark. Each one is read and approved by the user before install.
+- S9. User feedback 2026-12-04: "siento demasiado simple todo, aparte no me da vibras de un portfolio. Otra cosa, siento que la información suena demasiado especifica en cosas que hago pero realmente no siento que describan el todo de lo que hago, siento demsiado enfocado". The site needs portfolio presence and a broader positioning than the AI-only copy. Scope pending clarification.
 - S8. Maintenance: CI on every PR (typecheck, build, Lighthouse budgets, link check, a11y) and Renovate or Dependabot for dependencies.
 
 ## Tasks
 
-- [x] T1 (S1, S3, S6) Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
+- [ ] T1 (S1, S3, S6, S9) REOPENED by L13 (design and positioning). Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
 - [x] T2 (S1, S2, S3) Content pipeline: MDX collections paired by translation, Shiki brand theme, RSS, sitemap + hreflang, Pagefind, OG images. Route: inline.
 - [x] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
 - [x] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
@@ -65,3 +66,4 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - L12 User: "Público, dale". Created public repo https://github.com/kevocodes/kevocodes.dev with Discussions on; pushed main and feat/site.
   - giscus uses the Announcements category and one thread per slug, shared by both languages. It lazy-loads and syncs with the theme.
   - The user must install the giscus GitHub App on the repo.
+- L13 User (verbatim): "siento demasiado simple todo, aparte no me da vibras de un portfolio. Otra cosa, siento que la información suena demasiado especifica en cosas que hago pero realmente no siento que describan el todo de lo que hago, siento demsiado enfocado". T1 reopened.
