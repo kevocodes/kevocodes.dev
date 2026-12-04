@@ -576,9 +576,11 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	}
 	.notes {
 		grid-column: 2 / span 10;
-		grid-row: 24 / span 2;
+		grid-row: 24 / span 3;
 		display: flex;
-		align-items: center;
+		/* Top-aligned so the text keeps its place when a note wraps to more lines. */
+		align-items: flex-start;
+		padding-top: calc(var(--cell) * 0.25);
 	}
 	.note {
 		display: none;
@@ -617,7 +619,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 	.hero::after {
 		content: '';
 		grid-column: 1;
-		grid-row: 26;
+		grid-row: 27;
 	}
 
 	/* ---- Trajectory: a ledger, newest first; the degree is a footnote ---- */
