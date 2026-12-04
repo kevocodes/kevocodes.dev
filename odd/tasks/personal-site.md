@@ -19,7 +19,7 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 
 ## Tasks
 
-- [ ] T1 (S1, S3, S6, S9) REOPENED by L13 (design and positioning). Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
+- [x] T1 (S1, S3, S6, S9) REOPENED by L13, redesign done (9baafac, 6486f72; DESIGN.md). Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
 - [x] T2 (S1, S2, S3) Content pipeline: MDX collections paired by translation, Shiki brand theme, RSS, sitemap + hreflang, Pagefind, OG images. Route: inline.
 - [x] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
 - [x] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
@@ -71,3 +71,4 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - L15 (2026-12-04) Redesign answers. Projects: "Por el momento ninguno". Home action: "Que me conozca, que vea lo que hago y si le llama mi perfil, contactarme para cualquier fin, lo relacionado al blog, newsletter y demas es importante pero no es el core". References: "no conozco ninguni". PRODUCT.md purpose and principle 1 updated.
 - L16 (2026-12-04) User: "kevocodes es mi nombre con el que quiero que me identifiquen en el area tech, ya lo hace mucha gente, pero si necesitas usar mi nombre no uses solo Kevin, Soy Kevin Escobar". Hero now uses the real wordmark; personal mentions say Kevin Escobar.
 - L17 (2026-12-04) T1 redesign built inline (route: inline, no writer trigger) as "La grilla de píxeles" (seed:c04a1417a2c4b771), commit 9baafac. Checks: astro check 0 errors, tests 25/25, build ok, first-viewport ok at 1440x900 and 390x844, detector []. Finish review pending.
+- L18 (2026-12-04) Finish review (degraded reviewer via subagent): round 1 fix (8 items), round 2 six resolved and two partial, round 3 the reviewer listed two spacing items. Both were applied and verified by capture but not re-scored by the reviewer. DESIGN.md and .impeccable/design.json were written by the documenter. Non-home pages (blog index, post, talks, newsletter) inherit the lattice but were not redesigned.
