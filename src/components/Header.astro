@@ -15,16 +15,16 @@ const path = Astro.url.pathname;
 const homeHref = localizePath('/', lang);
 const other: Lang = lang === 'en' ? 'es' : 'en';
 const nav = [
-	['/about', 'nav.about'],
 	['/blog', 'nav.blog'],
 	['/talks', 'nav.talks'],
 	['/newsletter', 'nav.newsletter'],
 ] as const;
+const contactHref = `${homeHref === '/' ? '' : homeHref}/#contact`;
 const current = stripLang(path);
 ---
 
 <header class="site-header cells">
-	<div class:list={['bar', { home }]}>
+	<div class:list={['bar', { 'is-home': home }]}>
 		{
 			home ? (
 				<span class="logo" aria-hidden="true" />
@@ -44,6 +44,9 @@ const current = stripLang(path);
 						</a>
 					</li>
 				))}
+				<li>
+					<a href={contactHref} data-umami-event="nav-contact">{t(lang, 'nav.contact')}</a>
+				</li>
 			</ul>
 		</nav>
 		<div class="tools">
@@ -138,14 +141,14 @@ const current = stripLang(path);
 			justify-self: end;
 			margin-right: var(--cell);
 		}
-		.bar.home {
+		.bar.is-home {
 			grid-template-columns: 1fr auto;
 			grid-template-areas: 'nav tools';
 		}
-		.bar.home nav {
+		.bar.is-home nav {
 			justify-self: start;
 		}
-		.bar.home .logo {
+		.bar.is-home .logo {
 			display: none;
 		}
 	}

@@ -2,8 +2,19 @@
 import markRaw from '../assets/brand/kevocodes-wordmark.svg?raw';
 import { formatDate, getPosts, postHref, slugOf } from '../lib/blog';
 import { localizePath, t, type Lang } from '../i18n/ui';
+import { projects as published, type Project } from '../data/projects';
+import { education, experience } from '../data/experience';
 
-const { lang } = Astro.props as { lang: Lang };
+interface Props {
+	lang: Lang;
+	/** Defaults to the published list; the dev preview passes sample data. */
+	projects?: Project[];
+	preview?: boolean;
+}
+
+const { lang, projects = published, preview = false } = Astro.props;
+const pairs = Math.ceil(projects.length / 2);
+const workRows = `--rows-m:${projects.length * 5};--rows-t:${pairs * 4};--after-m:${3 + projects.length * 5 + (preview ? 1 : 0)};--after-t:${3 + pairs * 4 + (preview ? 1 : 0)};--end-m:${4 + projects.length * 5 + (preview ? 1 : 0)};--end-t:${4 + pairs * 4 + (preview ? 1 : 0)}`;
 const posts = (await getPosts(lang)).slice(0, 4);
 
 // The real wordmark, inlined so its letters follow the theme and its square can come alive.
@@ -18,11 +29,51 @@ const areas = [
 	{ id: 'ai', stack: 'LangGraph · MCP · Langfuse · vLLM' },
 ] as const;
 const email = 'kevocodes@outlook.com';
+
+// Trajectory: one column per quarter from the first role's year to now; each role is a bar of cells.
+const now = new Date();
+const startYear = Number(experience[0].start.slice(0, 4));
+const quarter = (ym: string | null) => {
+	const [y, m] = ym ? ym.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
+	return (y - startYear) * 4 + Math.floor((m - 1) / 3);
+};
+const quarters = quarter(null) + 1;
+const years = Array.from({ length: Math.ceil(quarters / 4) }, (_, i) => startYear + i);
+const fmtYear = (ym: string | null) => (ym ? ym.slice(0, 4) : t(lang, 'home.now'));
+const tracks = [
+	...experience.map((e) => ({ kind: 'role' as const, q0: quarter(e.start), q1: quarter(e.end), current: e.end === null, e })),
+	{ kind: 'edu' as const, q0: quarter(`${education.year}-01`), q1: Math.min(quarter(`${education.year}-12`), quarters - 1), current: false, e: null },
+].map((tr, i) => {
+	const bc = 2 + tr.q0;
+	const bs = tr.q1 - tr.q0 + 1;
+	const roomLeft = bc - 2;
+	const roomRight = quarters + 1 - (bc + bs - 1);
+	const left = roomLeft > roomRight;
+	const row = 3 + i * 2;
+	return {
+		...tr,
+		style: [
+			`--bc:${bc}`,
+			`--bs:${bs}`,
+			`--row:${row}`,
+			`--lc:${left ? `2 / ${bc - 1}` : `${bc + bs + 1} / -2`}`,
+			`--la:${left ? 'end' : 'start'}`,
+			`--q0:${tr.q0}`,
+			`--qn:${bs}`,
+			`--qs:${quarters}`,
+			`--srow:${3 + i * 5}`,
+		].join(';'),
+	};
+});
+const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length * 2};--end-s:${3 + tracks.length * 5}`;
 ---
 
 <div class="home">
-	<section class="hero cells" aria-labelledby="hero-title" data-slot>
-		<span class="slot on" aria-hidden="true"></span>
+	<svg class="route" aria-hidden="true" focusable="false">
+		<path class="route-lit" />
+		<rect class="route-head" width="8" height="8" />
+	</svg>
+	<section class="hero cells" aria-labelledby="hero-title">
 		<h1 class="mark" id="hero-title" set:html={mark} />
 		<p class="who">
 			<strong>Kevin Escobar</strong>
@@ -30,17 +81,12 @@ const email = 'kevocodes@outlook.com';
 		</p>
 		<p class="bio">{t(lang, 'home.intro')}</p>
 
-		{[1, 2, 3, 4, 5, 6, 7].map((i) => <span class="trail" style={`--i:${i};--row:${3 + i};--a:${6 + i * 10}%`} aria-hidden="true" />)}
-		<p class="spec" aria-hidden="true"><span data-spec-color>#1F6BFF</span> · <span data-spec-size>2 × 2</span></p>
-		<p class="readout" aria-hidden="true"><span data-readout>24 × 60px</span> {t(lang, 'home.readout')}</p>
+		
 
 		<div class="contact">
 			<a class="mail" href={`mailto:${email}`} data-umami-event="contact-email" data-umami-event-from="hero">
-				<span class="cta">
-					{t(lang, 'home.contact.cta')}
-					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
-				</span>
 				<span class="addr">{email}</span>
+				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 			</a>
 			<button type="button" class="copy" data-copy={email} data-label={t(lang, 'home.contact.copy')} data-done={t(lang, 'home.contact.copied')} hidden>
 				<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 5.5h8v8h-8z M2.5 10.5v-8h8" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
@@ -77,14 +123,70 @@ const email = 'kevocodes@outlook.com';
 		</div>
 	</section>
 
-	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')} data-slot>
-		<span class="slot" aria-hidden="true"></span>
+	<section class="trajectory cells" aria-labelledby="trajectory-title" style={trajRows}>
+		<h2 id="trajectory-title">{t(lang, 'home.trajectory')}</h2>
+		<ol class="tracks">
+			{
+				tracks.map((tr) => (
+					<li class:list={['track', { current: tr.current, edu: tr.kind === 'edu' }]} style={tr.style}>
+						<span class="bar" aria-hidden="true" />
+						<div class="label">
+							{tr.kind === 'role' ? (
+								<>
+									<p class="role">
+										{tr.e.role[lang]} <span class="at">· {tr.e.company[lang]}</span>
+									</p>
+									<p class="when">
+										{fmtYear(tr.e.start)} – {fmtYear(tr.e.end)}
+									</p>
+									<p class="what">{tr.e.summary[lang]}</p>
+								</>
+							) : (
+								<>
+									<p class="role">{education.degree[lang]}</p>
+									<p class="when">{education.year}</p>
+									<p class="what">{education.school}</p>
+								</>
+							)}
+						</div>
+					</li>
+				))
+			}
+		</ol>
+		<div class="axis" aria-hidden="true">
+			{years.map((y, i) => <span style={`--yc:${2 + i * 4}`}>{y}</span>)}
+		</div>
+	</section>
+
+	{
+		projects.length > 0 && (
+			<section class="work cells" aria-labelledby="work-title" style={workRows}>
+				<h2 id="work-title">{t(lang, 'home.work')}</h2>
+				<ul class="projects">
+					{projects.map((p) => (
+						<li class="project">
+							<a href={p.links.live ?? p.links.repo} data-umami-event="project-open" data-umami-event-project={p.slug}>
+								<span class="project-name">{p.name}</span>
+								<span class="project-summary">{p.summary[lang]}</span>
+								<span class="project-meta">
+									{p.year} · {p.stack.join(' · ')}
+								</span>
+								<svg class="project-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+							</a>
+						</li>
+					))}
+				</ul>
+				{preview && <p class="preview-note">{t(lang, 'home.work.preview')}</p>}
+			</section>
+		)
+	}
+
+	<section class="stance cells" aria-label={t(lang, 'home.stance.lead')}>
 		<p class="lead">{t(lang, 'home.stance.lead')}</p>
 		<p class="rest">{t(lang, 'home.stance.rest')}</p>
 	</section>
 
-	<section class="writing cells" aria-labelledby="writing-title" data-slot style={`--n:${posts.length || 1};--more:${3 + (posts.length || 1)}`}>
-		<span class="slot" aria-hidden="true"></span>
+	<section class="writing cells" aria-labelledby="writing-title" style={`--n:${posts.length || 1};--more:${3 + (posts.length || 1)}`}>
 		<h2 id="writing-title">{t(lang, 'home.latest')}</h2>
 		{
 			posts.length ? (
@@ -108,8 +210,7 @@ const email = 'kevocodes@outlook.com';
 		</a>
 	</section>
 
-	<section class="close cells" aria-labelledby="close-title" data-slot>
-		<span class="slot" aria-hidden="true"></span>
+	<section class="close cells" id="contact" aria-labelledby="close-title">
 		<h2 id="close-title">{t(lang, 'home.close')}</h2>
 		<p class="close-note">{t(lang, 'home.close.note')}</p>
 		<a class="close-mail" href={`mailto:${email}`} data-umami-event="contact-email" data-umami-event-from="close">
@@ -120,33 +221,74 @@ const email = 'kevocodes@outlook.com';
 </div>
 
 <script>
-	// The live cell: one gutter cell lights beside the section being read, swapping instantly.
-	const sections = [...document.querySelectorAll<HTMLElement>('[data-slot]')];
-	const light = (el: Element) => {
-		for (const s of sections) s.querySelector('.slot')?.classList.toggle('on', s === el);
-	};
-	const io = new IntersectionObserver(
-		(entries) => {
-			for (const e of entries) if (e.isIntersecting) light(e.target);
-		},
-		{ rootMargin: '-45% 0px -45% 0px' },
-	);
-	for (const s of sections) io.observe(s);
-
-	// Annotations report the lattice's real measurements.
+	// The route: a lattice line that leaves the logo square, runs down the gutter cell by cell as you read,
+	// and turns into the closing contact cell, which lights when the route arrives.
+	const home = document.querySelector<HTMLElement>('.home');
+	const svg = home?.querySelector<SVGSVGElement>('.route');
+	const square = home?.querySelector<SVGGraphicsElement>('.mark .live');
+	const mail = home?.querySelector<HTMLElement>('.close-mail');
+	const hero = home?.querySelector<HTMLElement>('.hero');
 	const world = document.querySelector<HTMLElement>('.world');
-	const size = document.querySelector('[data-spec-size]');
-	const readout = document.querySelector('[data-readout]');
-	const measure = () => {
-		if (!world) return;
-		const cs = getComputedStyle(world);
-		const cell = Math.round(parseFloat(cs.backgroundSize));
-		const cols = cs.getPropertyValue('--cols').trim();
-		if (size) size.textContent = `${cell * 2} × ${cell * 2}px`;
-		if (readout) readout.textContent = `${cols} × ${cell}px`;
-	};
-	measure();
-	addEventListener('resize', measure);
+	if (home && svg && square && mail && hero && world) {
+		const lit = svg.querySelector<SVGPathElement>('.route-lit')!;
+		const head = svg.querySelector<SVGRectElement>('.route-head')!;
+		let geo = { x0: 0, y0: 0, y1: 0, gx: 0, ym: 0, xm: 0, cell: 1 };
+		const layout = () => {
+			const h = home.getBoundingClientRect();
+			const s = square.getBoundingClientRect();
+			const m = mail.getBoundingClientRect();
+			const cell = parseFloat(getComputedStyle(world).backgroundSize) || 1;
+			const left = hero.getBoundingClientRect().left - h.left;
+			geo = {
+				x0: s.left + s.width / 2 - h.left,
+				y0: s.bottom - h.top,
+				y1: s.bottom - h.top + cell / 2,
+				gx: left + cell / 2,
+				ym: m.top + m.height / 2 - h.top,
+				xm: m.left - h.left,
+				cell,
+			};
+			svg.setAttribute('width', String(h.width));
+			svg.setAttribute('height', String(h.height));
+			const { x0, y0, y1, gx, ym, xm } = geo;
+			lit.setAttribute('d', `M${x0} ${y0}V${y1}H${gx}V${ym}H${xm}`);
+			total = lit.getTotalLength();
+			draw();
+		};
+		let total = 0;
+		const LEAD = 160; // px of scroll that draw the stub and the turn into the gutter
+		const draw = () => {
+			const { x0, y0, y1, gx, ym, xm, cell } = geo;
+			const h = home.getBoundingClientRect();
+			const head0 = (y1 - y0) + Math.abs(x0 - gx); // length of stub + turn
+			const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+			let drawn: number;
+			if (scrollY <= 0) drawn = 0;
+			else if (scrollY < LEAD) drawn = (scrollY / LEAD) * head0;
+			else {
+				// The tip races down (3px per scrolled px) until it reaches a reading line at 55% of the
+				// viewport, then rides that line, so it always stays on screen.
+				const reading = innerHeight * 0.55 - h.top;
+				const raced = y1 + (scrollY - LEAD) * 3;
+				const tipY = atEnd ? ym : Math.min(ym, reading, raced);
+				const snapped = tipY >= ym ? ym : y1 + Math.max(0, Math.floor((tipY - y1) / cell) * cell);
+				drawn = head0 + (snapped - y1) + (snapped >= ym && (atEnd || reading >= ym) ? Math.abs(xm - gx) : 0);
+			}
+			drawn = Math.min(total, drawn);
+			lit.style.strokeDasharray = `${total}`;
+			lit.style.strokeDashoffset = `${total - drawn}`;
+			const tip = lit.getPointAtLength(drawn);
+			head.setAttribute('x', String(tip.x - 4));
+			head.setAttribute('y', String(tip.y - 4));
+			head.style.opacity = drawn > 0 && drawn < total - 0.5 ? '1' : '0';
+			mail.classList.toggle('arrived', drawn >= total - 0.5);
+		};
+		home.classList.add('route-on');
+		layout();
+		addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+		addEventListener('resize', layout);
+		document.fonts?.ready.then(layout);
+	}
 
 	for (const btn of document.querySelectorAll<HTMLButtonElement>('button.copy')) {
 		if (!navigator.clipboard) continue;
@@ -177,14 +319,46 @@ const email = 'kevocodes@outlook.com';
 	.cells > * {
 		min-width: 0;
 	}
-
-	/* ---- The gutter: column 1 holds the live cell ---- */
-	.slot {
-		grid-column: 1;
-		grid-row: 1;
+	.home {
+		position: relative;
 	}
-	.hero .slot {
-		grid-row: 4;
+	.home > section {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* ---- The route to contact ---- */
+	.route {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 0;
+		overflow: visible;
+		pointer-events: none;
+	}
+	.route-lit {
+		fill: none;
+		stroke-linejoin: miter;
+		stroke-linecap: square;
+	}
+	.route-lit {
+		stroke: var(--pixel);
+		stroke-width: 2;
+	}
+	.route-head {
+		fill: var(--pixel);
+	}
+	.route-on .close-mail:not(.arrived) {
+		background: transparent;
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.close-mail {
+			transition:
+				background-color 240ms cubic-bezier(0.23, 1, 0.32, 1),
+				color 240ms cubic-bezier(0.23, 1, 0.32, 1);
+		}
 	}
 
 	/* ---- Hero ---- */
@@ -232,68 +406,64 @@ const email = 'kevocodes@outlook.com';
 		line-height: var(--lh);
 		text-wrap: pretty;
 	}
-	.trail {
-		display: none;
-	}
 	.contact {
 		grid-column: 2 / span 8;
-		grid-row: 13 / span 2;
+		grid-row: 13;
 		margin: 1px 0 0 1px;
 		position: relative;
-		background: var(--pixel);
-		color: var(--on-pixel);
+		background: var(--surface-raised);
+		color: var(--ink);
 	}
 	.mail {
 		position: absolute;
 		inset: 0;
 		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: 2px;
-		padding-inline: calc(var(--cell) * 0.4);
+		align-items: center;
+		gap: var(--space-2);
+		padding-inline: calc(var(--cell) * 0.35) calc(var(--cell) * 1.2);
 		color: inherit;
 		text-decoration: none;
 	}
-	.cta {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
-		font-size: max(1.125rem, calc(var(--cell) * 0.42));
-		font-weight: 700;
-		letter-spacing: -0.02em;
-	}
-	.cta svg {
+	.mail svg {
+		flex: none;
 		transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
-	.mail:hover .cta svg {
-		translate: 4px 0;
+	.mail:hover {
+		color: var(--link);
+	}
+	.mail:hover svg {
+		translate: 3px 0;
 	}
 	.addr {
 		font-family: var(--font-mono);
 		font-size: 0.875rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.mail:focus-visible {
-		outline: 2px solid var(--on-pixel);
-		outline-offset: -6px;
+		outline: 2px solid var(--pixel);
+		outline-offset: -4px;
 	}
 	.copy {
 		position: absolute;
-		right: calc(var(--cell) * 0.25);
-		bottom: calc(var(--cell) * 0.2);
+		right: calc(var(--cell) * 0.2);
+		top: 50%;
+		translate: 0 -50%;
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
 		padding: 6px 8px;
 		background: transparent;
-		border: 1px solid color-mix(in srgb, var(--on-pixel) 45%, transparent);
-		color: var(--on-pixel);
+		border: 1px solid var(--line);
+		color: var(--ink-muted);
 		font: 500 0.8125rem var(--font-sans);
 		cursor: pointer;
 	}
 	.copy:hover,
 	.copy[data-state='done'] {
-		background: var(--on-pixel);
-		color: var(--pixel);
+		border-color: var(--pixel);
+		color: var(--ink);
 	}
 	.copy-label {
 		display: none;
@@ -310,12 +480,12 @@ const email = 'kevocodes@outlook.com';
 		color: var(--surface);
 	}
 	.linkedin {
-		grid-column: 10 / span 2;
+		grid-column: 10;
 		grid-row: 13;
 	}
 	.github {
-		grid-column: 10 / span 2;
-		grid-row: 14;
+		grid-column: 11;
+		grid-row: 13;
 	}
 
 	.areas {
@@ -401,10 +571,6 @@ const email = 'kevocodes@outlook.com';
 		height: 8px;
 		background: var(--pixel);
 	}
-	.spec,
-	.readout {
-		display: none;
-	}
 	@media (prefers-reduced-motion: no-preference) {
 		.note {
 			animation: nudge 180ms steps(2, end);
@@ -426,6 +592,179 @@ const email = 'kevocodes@outlook.com';
 		content: '';
 		grid-column: 1;
 		grid-row: 26;
+	}
+
+	/* ---- Trajectory: each role is a bar of quarter cells, a staircase up to now ---- */
+	.trajectory h2 {
+		grid-column: 2 / span 10;
+		grid-row: 1 / span 2;
+		align-self: center;
+		margin: 0;
+		font-size: max(1.25rem, calc(var(--cell) * 0.5));
+		line-height: 1;
+	}
+	.tracks {
+		display: contents;
+		list-style: none;
+	}
+	.track {
+		grid-column: 2 / -2;
+		grid-row: var(--srow) / span 5;
+	}
+	.bar {
+		display: block;
+		height: calc(var(--cell) - 1px);
+		width: calc(max(var(--cell), round(calc(var(--qn) / var(--qs) * 100%), var(--cell))) - 1px);
+		margin: 1px 0 0 calc(round(down, calc(var(--q0) / var(--qs) * 100%), var(--cell)) + 1px);
+		background: color-mix(in srgb, var(--ink) 16%, transparent);
+	}
+	.current .bar {
+		background: var(--pixel);
+	}
+	.edu .bar {
+		background: transparent;
+		box-shadow: inset 0 0 0 1px var(--ink-muted);
+	}
+	.track:hover .bar {
+		background: color-mix(in srgb, var(--pixel) 55%, transparent);
+	}
+	.current:hover .bar {
+		background: var(--pixel);
+	}
+	.label {
+		padding-top: 6px;
+	}
+	.label p {
+		margin: 0;
+	}
+	.role {
+		font-weight: 600;
+		line-height: 1.35;
+	}
+	.at {
+		font-weight: 400;
+		color: var(--ink-muted);
+	}
+	.when {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.what {
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--ink-muted);
+		text-wrap: pretty;
+	}
+	.axis {
+		display: contents;
+	}
+	.axis span {
+		display: none;
+		align-self: start;
+		padding-top: 6px;
+		border-left: 1px solid var(--ink-muted);
+		padding-left: 6px;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.trajectory::after {
+		content: '';
+		grid-column: 1;
+		grid-row: var(--end-s);
+	}
+
+	/* ---- Work ---- */
+	.work h2 {
+		grid-column: 2 / span 10;
+		grid-row: 1 / span 2;
+		align-self: center;
+		margin: 0;
+		font-size: max(1.25rem, calc(var(--cell) * 0.5));
+		line-height: 1;
+	}
+	.projects {
+		grid-column: 2 / -2;
+		grid-row: 3 / span var(--rows-m);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-auto-rows: var(--cell);
+	}
+	.project {
+		grid-column: 1 / -1;
+		grid-row: span 5;
+		margin: 1px 0 0 1px;
+		background: var(--surface-raised);
+		position: relative;
+	}
+	.project a {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: calc(var(--cell) * 0.4);
+		padding-right: calc(var(--cell) * 1.2);
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.project-name {
+		font-size: max(1.25rem, calc(var(--cell) * 0.45));
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+	.project-summary {
+		color: var(--ink-muted);
+		font-size: 0.9375rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+	.project-meta {
+		margin-top: auto;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.project-arrow {
+		position: absolute;
+		top: calc(var(--cell) * 0.4);
+		right: calc(var(--cell) * 0.4);
+		transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	.project a:hover {
+		background: var(--pixel);
+		color: var(--on-pixel);
+	}
+	.project a:hover .project-summary,
+	.project a:hover .project-meta {
+		color: var(--on-pixel);
+	}
+	.project a:hover .project-arrow {
+		translate: 3px -3px;
+	}
+	.project a:focus-visible {
+		outline: 2px solid var(--pixel);
+		outline-offset: -4px;
+	}
+	.preview-note {
+		grid-column: 2 / -2;
+		grid-row: var(--after-m);
+		align-self: center;
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.work::after {
+		content: '';
+		grid-column: 1;
+		grid-row: var(--end-m);
 	}
 
 	/* ---- Stance ---- */
@@ -567,25 +906,15 @@ const email = 'kevocodes@outlook.com';
 		color: var(--surface);
 	}
 
-	/* ---- Motion: the square wakes up, then its trail lights the way to contact ---- */
+	/* ---- Motion: the logo square blinks once like a cursor ---- */
 	@media (prefers-reduced-motion: no-preference) {
 		.mark :global(.live) {
 			animation: blink 1.1s steps(1, end) 1;
-		}
-		.trail {
-			animation: ignite 140ms steps(1, end);
-			animation-delay: calc(700ms + var(--i) * 90ms);
 		}
 	}
 	@keyframes blink {
 		50% {
 			opacity: 0;
-		}
-	}
-	/* The trail is always visible; on load each cell flashes full blue once, top to bottom. */
-	@keyframes ignite {
-		from {
-			background: var(--pixel);
 		}
 	}
 
@@ -614,18 +943,18 @@ const email = 'kevocodes@outlook.com';
 		}
 		.contact {
 			grid-column: 2 / span 8;
-			grid-row: 12 / span 2;
+			grid-row: 12;
 		}
 		.copy-label {
 			display: inline;
 		}
 		.linkedin {
-			grid-column: 10 / span 2;
-			grid-row: 12 / span 2;
+			grid-column: 10;
+			grid-row: 12;
 		}
 		.github {
-			grid-column: 12 / span 2;
-			grid-row: 12 / span 2;
+			grid-column: 11;
+			grid-row: 12;
 		}
 		.areas {
 			grid-column: 2 / span 20;
@@ -654,8 +983,18 @@ const email = 'kevocodes@outlook.com';
 		.hero::after {
 			grid-row: 21;
 		}
-		.hero .slot {
-			grid-row: 5;
+		.projects {
+			grid-row: 3 / span var(--rows-t);
+		}
+		.project {
+			grid-column: span 10;
+			grid-row: span 4;
+		}
+		.preview-note {
+			grid-row: var(--after-t);
+		}
+		.work::after {
+			grid-row: var(--end-t);
 		}
 		.lead {
 			grid-column: 2 / span 18;
@@ -685,7 +1024,7 @@ const email = 'kevocodes@outlook.com';
 		}
 	}
 
-	/* ---- 1200px+: text left, areas right, the trail drops from the logo square to contact ---- */
+	/* ---- 1200px+: text left, areas right ---- */
 	@media (min-width: 1200px) {
 		.who {
 			grid-column: 2 / span 7;
@@ -695,52 +1034,17 @@ const email = 'kevocodes@outlook.com';
 			grid-column: 2 / span 7;
 			grid-row: 7 / span 4;
 		}
-		.trail {
-			display: block;
-			grid-column: 10;
-			grid-row: var(--row);
-			margin: 1px 0 0 1px;
-			background: color-mix(in srgb, var(--pixel) var(--a), transparent);
-		}
-		.spec,
-		.readout {
-			display: flex;
-			align-items: center;
-			margin: 0;
-			font-family: var(--font-mono);
-			font-size: 0.8125rem;
-			color: var(--ink-muted);
-			font-variant-numeric: tabular-nums;
-			white-space: nowrap;
-		}
-		.spec {
-			grid-column: 11 / span 6;
-			grid-row: 4;
-			gap: var(--space-2);
-		}
-		.spec::before {
-			content: '';
-			width: calc(var(--cell) * 0.5);
-			height: 1px;
-			background: var(--ink-muted);
-		}
-		.readout {
-			grid-column: 16 / span 8;
-			grid-row: 12;
-			justify-content: flex-end;
-			gap: 0.5ch;
-		}
 		.contact {
-			grid-column: 2 / span 9;
-			grid-row: 11 / span 2;
+			grid-column: 2 / span 6;
+			grid-row: 11;
 		}
 		.linkedin {
-			grid-column: 11 / span 2;
-			grid-row: 11 / span 2;
+			grid-column: 8;
+			grid-row: 11;
 		}
 		.github {
-			grid-column: 13 / span 2;
-			grid-row: 11 / span 2;
+			grid-column: 9;
+			grid-row: 11;
 		}
 		.areas {
 			grid-column: 12 / span 12;
@@ -766,8 +1070,39 @@ const email = 'kevocodes@outlook.com';
 			grid-column: 12 / span 12;
 			grid-row: 9;
 		}
+		.project {
+			grid-column: span 11;
+		}
+		.track {
+			display: contents;
+		}
+		.bar {
+			grid-column: var(--bc) / span var(--bs);
+			grid-row: var(--row);
+			width: auto;
+			height: auto;
+			margin: 1px 0 0 1px;
+		}
+		.label {
+			grid-column: var(--lc);
+			grid-row: var(--row) / span 2;
+			text-align: var(--la);
+			padding-top: 0;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			min-height: var(--cell);
+		}
+		.axis span {
+			display: block;
+			grid-column: var(--yc) / span 4;
+			grid-row: var(--axis-d);
+		}
+		.trajectory::after {
+			grid-row: var(--end-d);
+		}
 		.hero::after {
-			grid-row: 13;
+			grid-row: 12;
 		}
 		.stance::after {
 			grid-row: 5;

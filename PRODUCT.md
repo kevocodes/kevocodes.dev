@@ -35,7 +35,7 @@ A software engineer who builds whole products, frontend to infrastructure and AI
 
 ## Capabilities and Constraints
 
-- Pages: home, blog index, post, about, talks, newsletter, 404, in both languages.
+- Pages: home (it is also the about page; `/about` redirects to it), blog index, post, talks, newsletter, 404, in both languages. A dev-only `/preview/projects` shows the home with sample projects.
 - Newsletter: double opt-in, one list per language.
 - Constraints: fast on slow connections, works without JavaScript for reading, accessible (WCAG 2.2 AA).
 - Undecided: whether posts get comments (giscus is planned), and the newsletter cadence.
@@ -56,7 +56,8 @@ A software engineer who builds whole products, frontend to infrastructure and AI
 
 - Intro copy from the GitHub profile README: the demo-to-production paragraph and "When something finally clicks, I like explaining it to others."
 - One past talk about why no change should reach production without going through controls. Title, event, date, slides and video are not yet provided: do not invent them.
-- No portfolio projects to show for now (owner's decision, 2026-12-04); do not feature repositories until he picks them.
+- No portfolio projects to show for now (owner's decision, 2026-12-04); `src/data/projects.ts` stays empty and the home hides the section until he picks them.
+- Trajectory on the home comes from his CV (`src/data/experience.ts`): four roles and the degree, framed by craft and domain.
 - No published posts and no subscribers yet. Do not fabricate posts, testimonials, subscriber counts or metrics.
 
 ## Product Principles

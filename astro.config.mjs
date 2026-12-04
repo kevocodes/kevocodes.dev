@@ -5,6 +5,8 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig, envField, fontProviders } from 'astro/config';
 
 export default defineConfig({
+	// The home is the about page now; keep old links working.
+	redirects: { '/about': '/', '/es/about': '/es' },
 	site: 'https://kevocodes.dev',
 	// Static by default; only /api/subscribe and the newsletter pages opt out with `prerender = false`.
 	adapter: node({ mode: 'standalone' }),

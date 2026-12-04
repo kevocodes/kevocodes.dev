@@ -1,0 +1,14 @@
+---
+import HomePage from '../../components/HomePage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sampleProjects } from '../../data/projects.sample';
+
+export const prerender = false;
+
+// Dev-only: shows how the home looks once projects exist.
+if (import.meta.env.PROD) return new Response(null, { status: 404 });
+---
+
+<BaseLayout bleed noindex title="Preview · projects" description="Preview of the projects section with sample data.">
+	<HomePage lang="en" projects={sampleProjects} preview />
+</BaseLayout>

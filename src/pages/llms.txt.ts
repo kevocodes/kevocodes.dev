@@ -12,7 +12,6 @@ export async function GET() {
 			pages: [
 				{ title: t(lang, 'nav.home'), path: localizePath('/', lang) },
 				{ title: t(lang, 'nav.blog'), path: localizePath('/blog', lang) },
-				{ title: t(lang, 'nav.about'), path: localizePath('/about', lang) },
 				{ title: t(lang, 'nav.talks'), path: localizePath('/talks', lang) },
 				{ title: 'RSS', path: localizePath('/rss.xml', lang) },
 			],
