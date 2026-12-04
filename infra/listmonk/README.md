@@ -4,7 +4,7 @@ Self-hosted Listmonk + Postgres. The site never exposes Listmonk to visitors: th
 
 ## Local setup
 
-1. `docker compose up -d` in this folder. Listmonk is on http://localhost:9000, the mail catcher (Mailpit) on http://localhost:8125. Defaults: admin `admin` / `admin-dev-password`; override with `LISTMONK_ADMIN_USER`, `LISTMONK_ADMIN_PASSWORD`, `LISTMONK_DB_PASSWORD`.
+1. Export `LISTMONK_DB_PASSWORD` and `LISTMONK_ADMIN_PASSWORD` (for example `export LISTMONK_DB_PASSWORD=$(openssl rand -hex 16)`), then run `docker compose up -d` in this folder. Compose refuses to start without them. Listmonk is on http://localhost:9000, the mail catcher (Mailpit) on http://localhost:8125. The admin user is `admin` unless you set `LISTMONK_ADMIN_USER`.
 2. In Listmonk, open **Lists** and create two lists, `kevocodes en` and `kevocodes es`: type **Public**, opt-in **Double**.
 3. Open each list and copy its **UUID** (not the numeric id).
 4. In the repo root, copy `.env.example` to `.env` and set `LISTMONK_URL=http://localhost:9000`, `LISTMONK_LIST_EN` and `LISTMONK_LIST_ES`.
