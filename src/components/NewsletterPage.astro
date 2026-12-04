@@ -13,41 +13,60 @@ const get = ['newsletter.get.1', 'newsletter.get.2', 'newsletter.get.3'] as cons
 	<p class="lede">{t(lang, 'newsletter.description')}</p>
 </header>
 
-<div class="nl-grid">
-	<section aria-labelledby="nl-get">
-		<h2 id="nl-get">{t(lang, 'newsletter.get')}</h2>
-		<ul class="gets">{get.map((k) => <li>{t(lang, k)}</li>)}</ul>
-	</section>
+<NewsletterForm lang={lang} variant="page" status={status} />
 
-	<NewsletterForm lang={lang} variant="page" status={status} />
-</div>
+<section class="gets-wrap" aria-labelledby="nl-get">
+	<h2 id="nl-get" data-rv>{t(lang, 'newsletter.get')}</h2>
+	<ol class="gets">
+		{
+			get.map((k, i) => (
+				<li data-rv style={`--k:${i}`}>
+					{t(lang, k)}
+				</li>
+			))
+		}
+	</ol>
+</section>
 
 <style>
-	.nl-grid {
+	.gets-wrap {
 		max-width: none;
-		display: grid;
-		gap: var(--cell);
-	}
-	@media (min-width: 80rem) {
-		.nl-grid {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		}
+		margin-top: calc(var(--cell) * 1.5);
 	}
 	h2 {
-		margin: 0;
-		font-size: 1.25rem;
+		margin: 0 0 calc(var(--cell) * 0.5);
+		font-size: clamp(1.5rem, calc(var(--cell) * 0.6), 2.25rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
 	}
+	/* Three promises as cells, counted in mono; side by side on wide screens. */
 	.gets {
 		list-style: none;
-		margin: var(--space-4) 0 0;
+		margin: 0;
 		padding: 0;
-		border-top: 1px solid var(--line);
+		display: grid;
+		counter-reset: get;
+	}
+	@media (min-width: 700px) {
+		.gets {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
 	}
 	.gets li {
+		counter-increment: get;
 		display: flex;
-		align-items: center;
-		min-height: calc(var(--cell) * 1.5);
-		padding-block: var(--space-3);
-		border-bottom: 1px solid var(--line);
+		flex-direction: column;
+		gap: var(--space-3);
+		min-height: calc(var(--cell) * 3);
+		margin: 1px 0 0 1px;
+		padding: calc(var(--cell) * 0.4);
+		background: var(--surface-raised);
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	.gets li::before {
+		content: counter(get, decimal-leading-zero);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--link);
 	}
 </style>

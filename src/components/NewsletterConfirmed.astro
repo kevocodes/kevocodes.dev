@@ -8,7 +8,7 @@ const { lang } = Astro.props as { lang: Lang };
 	<h1>{t(lang, 'newsletter.confirmed.title')}<span class="sq" aria-hidden="true"></span></h1>
 	<p class="lede">{t(lang, 'newsletter.confirmed.body')}</p>
 </header>
-<p><a class="action" href={localizePath('/blog', lang)}>{t(lang, 'newsletter.confirmed.back')}</a></p>
+<p><a class="action" data-route-end href={localizePath('/blog', lang)}>{t(lang, 'newsletter.confirmed.back')}</a></p>
 
 <style>
 	/* The one primary action: a lit cell that inverts on hover. */

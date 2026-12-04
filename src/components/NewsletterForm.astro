@@ -15,7 +15,7 @@ const id = `nl-${variant}`;
 const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang, 'newsletter.status.exists'), invalid: t(lang, 'newsletter.status.invalid'), error: t(lang, 'newsletter.status.error') };
 ---
 
-<section class:list={['newsletter', variant]} id={variant === 'page' ? 'subscribe' : undefined} aria-labelledby={`${id}-title`} data-route-end={variant === 'cta' ? '' : undefined}>
+<section class:list={['newsletter', variant]} id={variant === 'page' ? 'subscribe' : undefined} aria-labelledby={`${id}-title`} data-route-end>
 	{
 		variant === 'cta' && (
 			<>
@@ -95,70 +95,72 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 	.newsletter p {
 		max-width: var(--measure);
 	}
-	/* The call to action is a blue block, like the home's contact cell. Where a route runs,
+	/* Both variants are a blue block, like the home's contact cell. Where a route runs,
 	   it waits as an outline and fills from the left when the route arrives. */
-	.newsletter.cta {
+	.newsletter {
 		max-width: none;
-		margin-top: calc(var(--cell) * 2);
 		padding: calc(var(--cell) * 0.6);
 		background: linear-gradient(var(--pixel), var(--pixel)) no-repeat left / 100% 100%;
 		color: var(--on-pixel);
 	}
-	.newsletter.cta h2 {
+	.newsletter.cta {
+		margin-top: calc(var(--cell) * 2);
+	}
+	.newsletter h2 {
 		font-size: clamp(1.5rem, calc(var(--cell) * 0.6), 2.25rem);
 		font-weight: 700;
 		line-height: 1.1;
 		letter-spacing: -0.03em;
 		margin-bottom: var(--space-4);
 	}
-	.newsletter.cta a {
+	.newsletter a {
 		color: inherit;
 	}
-	.newsletter.cta input[type='email'] {
+	.newsletter input[type='email'] {
 		border-color: transparent;
 	}
-	.newsletter.cta button {
+	.newsletter button {
 		background: var(--ink);
 		border-color: var(--ink);
 		color: var(--surface);
 	}
-	.newsletter.cta button:hover {
+	.newsletter button:hover {
 		background: var(--surface-raised);
 		border-color: var(--surface-raised);
 		color: var(--ink);
 	}
-	.newsletter.cta :focus-visible {
+	.newsletter :focus-visible {
 		outline-color: var(--on-pixel);
 	}
-	.newsletter.cta .status {
+	.newsletter .status {
 		color: var(--ink);
 	}
-	:global(.route-on) .newsletter.cta:not(.arrived) {
+	:global(.route-on) .newsletter:not(.arrived) {
 		background-size: 0% 100%;
 		color: var(--ink);
 		box-shadow: inset 0 0 0 1px var(--line);
 	}
-	:global(.route-on) .newsletter.cta:not(.arrived) a {
+	:global(.route-on) .newsletter:not(.arrived) a {
 		color: var(--link);
 	}
-	:global(.route-on) .newsletter.cta:not(.arrived) input[type='email'] {
+	:global(.route-on) .newsletter:not(.arrived) input[type='email'] {
 		border-color: var(--ink-muted);
 	}
-	:global(.route-on) .newsletter.cta:not(.arrived) button {
+	:global(.route-on) .newsletter:not(.arrived) button {
 		background: var(--pixel);
 		border-color: var(--pixel);
 		color: var(--on-pixel);
 	}
-	:global(.route-on) .newsletter.cta:not(.arrived) button:hover {
+	:global(.route-on) .newsletter:not(.arrived) button:hover {
 		background: var(--ink);
 		border-color: var(--ink);
 		color: var(--surface);
 	}
-	:global(.route-on) .newsletter.cta:not(.arrived) :focus-visible {
+	:global(.route-on) .newsletter:not(.arrived) :focus-visible {
 		outline-color: var(--pixel);
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.newsletter.cta {
+		.newsletter {
 			transition:
 				background-size var(--dur-3) var(--ease-out),
 				color var(--dur-3) var(--ease-out),
@@ -266,6 +268,43 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 	.radio:has(input:focus-visible) {
 		outline: 2px solid var(--ink);
 		outline-offset: 2px;
+	}
+	/* On the lit block the language cells are outlines; the chosen one is dark. */
+	.newsletter .radio {
+		background: transparent;
+		border-color: color-mix(in srgb, var(--on-pixel) 55%, transparent);
+		color: inherit;
+	}
+	.newsletter .radio:hover {
+		background: var(--surface-raised);
+		border-color: var(--surface-raised);
+		color: var(--ink);
+	}
+	.newsletter .radio:has(input:checked) {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--surface);
+	}
+	.newsletter .radio:has(input:focus-visible) {
+		outline-color: var(--on-pixel);
+	}
+	:global(.route-on) .newsletter:not(.arrived) .radio {
+		background: var(--surface-raised);
+		border-color: var(--ink-muted);
+		color: var(--ink);
+	}
+	:global(.route-on) .newsletter:not(.arrived) .radio:hover {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--surface);
+	}
+	:global(.route-on) .newsletter:not(.arrived) .radio:has(input:checked) {
+		background: var(--pixel);
+		border-color: var(--pixel);
+		color: var(--on-pixel);
+	}
+	:global(.route-on) .newsletter:not(.arrived) .radio:has(input:focus-visible) {
+		outline-color: var(--ink);
 	}
 	.hp {
 		position: absolute;
