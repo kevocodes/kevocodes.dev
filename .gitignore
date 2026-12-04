@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # lighthouse ci local output
 .lighthouseci/
+
+# Impeccable working material
+.impeccable/mocks/
+.impeccable/review/

@@ -2,29 +2,69 @@
 import { t, type Lang } from '../i18n/ui';
 
 const { lang } = Astro.props as { lang: Lang };
-const now = ['about.now.1', 'about.now.2', 'about.now.3', 'about.now.4'] as const;
-const ask = ['about.ask.1', 'about.ask.2', 'about.ask.3'] as const;
-const stack = ['TypeScript', 'Python', 'React', 'Next.js', 'NestJS', 'FastAPI', 'Spring Boot', 'PostgreSQL', 'Docker', 'GitHub Actions'];
+const areas = [
+	{ id: 'product', stack: 'React · Next.js · Astro · TypeScript' },
+	{ id: 'backend', stack: 'NestJS · FastAPI · Spring Boot · PostgreSQL' },
+	{ id: 'infra', stack: 'Docker · GitHub Actions · Dokploy' },
+	{ id: 'ai', stack: 'LangGraph · MCP · Langfuse · vLLM' },
+] as const;
 ---
 
 <h1>{t(lang, 'about.title')}</h1>
+<p class="lede">{t(lang, 'about.who')}</p>
 
 <h2>{t(lang, 'about.do')}</h2>
 <p>{t(lang, 'home.intro')}</p>
 <p>{t(lang, 'home.judgment')}</p>
 
-<h2>{t(lang, 'about.now')}</h2>
-<ul class="pixels">{now.map((k) => <li>{t(lang, k)}</li>)}</ul>
-
-<h2>{t(lang, 'about.ask')}</h2>
-<ul class="pixels">{ask.map((k) => <li>{t(lang, k)}</li>)}</ul>
-
-<h2>{t(lang, 'about.stack')}</h2>
-<ul class="pixels stack">{stack.map((s) => <li>{s}</li>)}</ul>
+<h2>{t(lang, 'home.areas')}</h2>
+<dl class="areas">
+	{
+		areas.map((a) => (
+			<div>
+				<dt>{t(lang, `home.area.${a.id}` as 'home.area.ai')}</dt>
+				<dd>{t(lang, `home.area.${a.id}.note` as 'home.area.ai.note')}</dd>
+				<dd class="stack">{a.stack}</dd>
+			</div>
+		))
+	}
+</dl>
 
 <h2>{t(lang, 'about.contact')}</h2>
 <ul class="pixels">
-	<li><a href="mailto:kevocodes@outlook.com">kevocodes@outlook.com</a></li>
+	<li><a href="mailto:kevocodes@outlook.com" data-umami-event="contact-email" data-umami-event-from="about">kevocodes@outlook.com</a></li>
 	<li><a href="https://github.com/kevocodes" rel="me">GitHub</a></li>
 	<li><a href="https://linkedin.com/in/kevocodes" rel="me">LinkedIn</a></li>
 </ul>
+
+<style>
+	.areas {
+		margin: 0;
+		display: grid;
+		gap: var(--space-6);
+	}
+	.areas div {
+		padding-left: var(--space-6);
+		position: relative;
+	}
+	.areas div::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0.55em;
+		width: 8px;
+		height: 8px;
+		background: var(--pixel);
+	}
+	dt {
+		font-weight: 600;
+	}
+	dd {
+		margin: 0;
+	}
+	.stack {
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--ink-muted);
+	}
+</style>

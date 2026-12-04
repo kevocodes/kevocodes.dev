@@ -178,3 +178,96 @@ ul.talks h2 {
 		transition: color 120ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
 }
+
+/* ---- The lattice: the kevocodes pixel grid every page sits on ---- */
+
+body {
+	container-type: inline-size;
+}
+
+.world {
+	--cols: 12;
+	--cell: round(down, calc(100cqi / var(--cols)), 1px);
+	--off: calc((100cqi - var(--cols) * var(--cell)) / 2);
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	background-color: var(--surface);
+	background-image:
+		linear-gradient(to right, var(--lattice) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--lattice) 1px, transparent 1px);
+	background-size: var(--cell) var(--cell);
+	background-position: var(--off) 0;
+}
+
+@media (min-width: 700px) {
+	.world {
+		--cols: 22;
+	}
+}
+
+@media (min-width: 1200px) {
+	.world {
+		--cols: 24;
+	}
+}
+
+@media (min-width: 1600px) {
+	.world {
+		--cols: 28;
+	}
+}
+
+@media (min-width: 2100px) {
+	.world {
+		--cols: 34;
+	}
+}
+
+/* A row of the lattice: content placed on whole cells. */
+.cells {
+	display: grid;
+	grid-template-columns: repeat(var(--cols), var(--cell));
+	grid-auto-rows: var(--cell);
+	width: calc(var(--cols) * var(--cell));
+	margin-left: var(--off);
+}
+
+/* Reading pages: a solid column snapped to the lattice. */
+main.reading {
+	--rw: min(calc((var(--cols) - 2) * var(--cell)), round(down, 72rem, var(--cell)));
+	width: var(--rw);
+	max-width: none;
+	margin-left: calc(var(--off) + round(down, calc((var(--cols) * var(--cell) - var(--rw)) / 2), var(--cell)));
+	margin-right: 0;
+	background: var(--surface);
+	box-shadow:
+		-1px 0 0 var(--lattice),
+		1px 0 0 var(--lattice);
+	padding: var(--cell) var(--cell) var(--cell);
+}
+
+main.bleed {
+	max-width: none;
+	padding: 0;
+	margin: 0;
+}
+
+main.bleed > * {
+	max-width: none;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+html {
+	scrollbar-color: var(--ink-muted) var(--surface);
+	caret-color: var(--pixel);
+}

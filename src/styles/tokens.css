@@ -7,6 +7,7 @@
   --ink: #111111;
   --ink-muted: #5C606B;
   --line: #E4E5E8;
+  --lattice: #E9E9E4;
   --font-sans: var(--font-sora), "Sora", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
   --space-1: 4px;
@@ -31,6 +32,7 @@
     --ink: #F6F6F3;
     --ink-muted: #8A8F9A;
     --line: #24272E;
+    --lattice: #15181E;
   }
 }
 :root[data-theme=dark] {
@@ -42,4 +44,5 @@
   --ink: #F6F6F3;
   --ink-muted: #8A8F9A;
   --line: #24272E;
+  --lattice: #15181E;
 }

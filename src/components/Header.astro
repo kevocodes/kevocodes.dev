@@ -6,27 +6,35 @@ import { languages, localizePath, stripLang, t, type Lang } from '../i18n/ui';
 interface Props {
 	lang: Lang;
 	langs: Lang[];
+	/** On the home page the hero is the wordmark, so the bar leaves it out. */
+	home?: boolean;
 }
 
-const { lang, langs } = Astro.props;
+const { lang, langs, home = false } = Astro.props;
 const path = Astro.url.pathname;
-const home = localizePath('/', lang);
+const homeHref = localizePath('/', lang);
 const other: Lang = lang === 'en' ? 'es' : 'en';
 const nav = [
+	['/about', 'nav.about'],
 	['/blog', 'nav.blog'],
 	['/talks', 'nav.talks'],
-	['/about', 'nav.about'],
 	['/newsletter', 'nav.newsletter'],
 ] as const;
 const current = stripLang(path);
 ---
 
-<header class="site-header">
+<header class="site-header cells">
 	<div class="bar">
-		<a class="logo" href={home} aria-label="kevocodes">
-			<img class="light" src={wordmark.src} width="120" height="18" alt="" />
-			<img class="dark" src={wordmarkReversed.src} width="120" height="18" alt="" />
-		</a>
+		{
+			home ? (
+				<span class="logo" aria-hidden="true" />
+			) : (
+				<a class="logo" href={homeHref} aria-label="kevocodes">
+					<img class="light" src={wordmark.src} width="120" height="18" alt="" />
+					<img class="dark" src={wordmarkReversed.src} width="120" height="18" alt="" />
+				</a>
+			)
+		}
 		<nav aria-label={t(lang, 'nav.label')}>
 			<ul>
 				{nav.map(([href, key]) => (
@@ -46,8 +54,8 @@ const current = stripLang(path);
 			)}
 			<button type="button" id="theme-toggle" hidden aria-pressed="false" aria-label={t(lang, 'theme.toggle')}>
 				<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-					<rect x="1.5" y="1.5" width="13" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
-					<path d="M8 1.5h5.5a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8z" fill="currentColor"></path>
+					<rect x="1.5" y="1.5" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+					<path d="M8 1.5h6.5v13H8z" fill="currentColor"></path>
 				</svg>
 			</button>
 		</div>
@@ -76,24 +84,33 @@ const current = stripLang(path);
 
 <style>
 	.site-header {
-		border-bottom: 1px solid var(--line);
+		grid-auto-rows: var(--cell);
 	}
 	.bar {
-		max-width: var(--page);
-		margin-inline: auto;
-		padding: var(--space-4) var(--space-6);
-		display: flex;
-		flex-wrap: wrap;
+		grid-column: 2 / -2;
+		grid-row: 1 / span 2;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		grid-template-areas:
+			'logo tools'
+			'nav nav';
+		grid-auto-rows: var(--cell);
 		align-items: center;
-		gap: var(--space-3) var(--space-8);
+	}
+	@media (min-width: 700px) {
+		.bar {
+			grid-row: 1;
+			grid-template-columns: auto 1fr auto;
+			grid-template-areas: 'logo nav tools';
+		}
 	}
 	.logo {
+		grid-area: logo;
 		display: block;
 		line-height: 0;
-		margin-right: auto;
 	}
 	.logo img {
-		width: 120px;
+		width: 112px;
 		height: auto;
 	}
 	.dark {
@@ -113,33 +130,48 @@ const current = stripLang(path);
 	:global(:root[data-theme='dark']) .dark {
 		display: block;
 	}
+	nav {
+		grid-area: nav;
+	}
+	@media (min-width: 700px) {
+		nav {
+			justify-self: end;
+			margin-right: var(--cell);
+		}
+	}
 	nav ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-6);
+		gap: 0 var(--space-6);
 	}
 	nav a,
 	.switch {
 		color: var(--ink);
 		text-decoration: none;
 		font-size: 0.875rem;
-		padding-block: var(--space-2);
+		line-height: 1;
+		padding-block: var(--space-3);
 		display: inline-block;
+		position: relative;
 	}
 	nav a:hover,
 	.switch:hover {
 		color: var(--link);
 	}
-	nav a[aria-current='page'] {
-		text-decoration: underline;
-		text-decoration-color: var(--pixel);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.5em;
+	nav a[aria-current='page']::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 6px;
+		height: 6px;
+		background: var(--pixel);
 	}
 	.tools {
+		grid-area: tools;
 		display: flex;
 		align-items: center;
 		gap: var(--space-3);
@@ -155,7 +187,6 @@ const current = stripLang(path);
 		height: 36px;
 		background: none;
 		border: 0;
-		border-radius: var(--radius-sm);
 		color: var(--ink);
 		cursor: pointer;
 	}

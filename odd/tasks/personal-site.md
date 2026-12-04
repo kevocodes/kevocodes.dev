@@ -14,7 +14,7 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 - S5. Newsletter: double opt-in, one list per language, subscribe form on the site through a server endpoint (no Listmonk admin exposed publicly).
 - S6. Brand: use kevocodes-brand tokens, Sora + JetBrains Mono (self-hosted), and the pixel motif as defined in design-system/project/README.md. No clichés and no face as protagonist. Not related to a job or job search.
 - S7. Design skills from the user's tweets ("En esos twits hay skills que pueden servir"). Candidates: Impeccable, Emil Kowalski's skills, Taste Skill, Hallmark. Each one is read and approved by the user before install.
-- S9. User feedback 2026-12-04: "siento demasiado simple todo, aparte no me da vibras de un portfolio. Otra cosa, siento que la información suena demasiado especifica en cosas que hago pero realmente no siento que describan el todo de lo que hago, siento demsiado enfocado". The site needs portfolio presence and a broader positioning than the AI-only copy. Scope pending clarification.
+- S9. User feedback 2026-12-04: "siento demasiado simple todo, aparte no me da vibras de un portfolio. Otra cosa, siento que la información suena demasiado especifica en cosas que hago pero realmente no siento que describan el todo de lo que hago, siento demsiado enfocado". The site needs portfolio presence and a broader positioning than the AI-only copy. Scope 2026-12-04: full redesign of the visual world, user words: "arrancá con el rediseño del sitio, tiene que ser un diseño que lo vean y digan \"wow\" está a la altura de la calidad del dev".
 - S8. Maintenance: CI on every PR (typecheck, build, Lighthouse budgets, link check, a11y) and Renovate or Dependabot for dependencies.
 
 ## Tasks
@@ -67,3 +67,5 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
   - giscus uses the Announcements category and one thread per slug, shared by both languages. It lazy-loads and syncs with the theme.
   - The user must install the giscus GitHub App on the repo.
 - L13 User (verbatim): "siento demasiado simple todo, aparte no me da vibras de un portfolio. Otra cosa, siento que la información suena demasiado especifica en cosas que hago pero realmente no siento que describan el todo de lo que hago, siento demsiado enfocado". T1 reopened.
+- L14 (2026-12-04) User: "Dale, arrancá con el rediseño del sitio, tiene que ser un diseño que lo vean y digan \"wow\" está a la altura de la calidad del dev". T1 redesign starts with Impeccable new-work (world + concept round).
+- L15 (2026-12-04) Redesign answers. Projects: "Por el momento ninguno". Home action: "Que me conozca, que vea lo que hago y si le llama mi perfil, contactarme para cualquier fin, lo relacionado al blog, newsletter y demas es importante pero no es el core". References: "no conozco ninguni". PRODUCT.md purpose and principle 1 updated.

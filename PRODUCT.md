@@ -21,7 +21,7 @@ Readers arrive from a shared post (LinkedIn, X, Bluesky, daily.dev, dev.to), fro
 
 ## Product Purpose
 
-kevocodes.dev is the owned home of the kevocodes personal tech brand. It holds the long-form writing, the newsletter and the talks, and every social profile points back to it. Success means readers finish posts, subscribe to the newsletter, and come back for the next one.
+kevocodes.dev is the owned home of the kevocodes personal tech brand, and every social profile points back to it. Its core job, in the owner's words: a visitor gets to know him, sees what he does, and, if the profile interests them, contacts him for any purpose. The writing, the newsletter and the talks matter but are not the core. Success means a visitor understands who he is and how he works within seconds, and reaches out.
 
 ## Positioning
 
@@ -56,11 +56,12 @@ A software engineer who builds whole products, frontend to infrastructure and AI
 
 - Intro copy from the GitHub profile README: the demo-to-production paragraph and "When something finally clicks, I like explaining it to others."
 - One past talk about why no change should reach production without going through controls. Title, event, date, slides and video are not yet provided: do not invent them.
+- No portfolio projects to show for now (owner's decision, 2026-12-04); do not feature repositories until he picks them.
 - No published posts and no subscribers yet. Do not fabricate posts, testimonials, subscriber counts or metrics.
 
 ## Product Principles
 
-1. The article is the product: every page exists to get a reader into, through, or back to a post.
+1. The person is the product: the home introduces who he is, what he does and how he thinks, and makes contact effortless. Inside the blog, the article is the product.
 2. Owned over rented: the site, the subscriber list and the analytics live on the owner's infrastructure.
 3. Show the real thing: real code, real numbers, real trade-offs; no filler, no hype.
 4. One brand, two languages: both languages get the same quality, and neither reads as a translation afterthought.

@@ -13,9 +13,11 @@ interface Props {
 	jsonld?: Record<string, unknown>[];
 	noindex?: boolean;
 	markdown?: string;
+	/** Full-bleed lattice page (home); other pages read in a snapped column. */
+	bleed?: boolean;
 }
 
-const { title, description, langs = ['en', 'es'], image, jsonld, markdown, noindex } = Astro.props;
+const { title, description, langs = ['en', 'es'], image, jsonld, markdown, noindex, bleed = false } = Astro.props;
 const lang = langFromUrl(Astro.url);
 ---
 
@@ -32,10 +34,27 @@ const lang = langFromUrl(Astro.url);
 	</head>
 	<body>
 		<a class="skip" href="#main">{t(lang, 'skip')}</a>
-		<Header lang={lang} langs={langs} />
-		<main id="main">
-			<slot />
-		</main>
-		<Footer lang={lang} />
+		<div class="world">
+			<Header lang={lang} langs={langs} home={bleed} />
+			<main id="main" class={bleed ? 'bleed' : 'reading'}>
+				<slot />
+			</main>
+			<Footer lang={lang} />
+		</div>
+		<script>
+			// Keep the reading column a whole number of cells tall so the footer stays on the lattice.
+			const main = document.querySelector<HTMLElement>('main.reading');
+			const world = document.querySelector<HTMLElement>('.world');
+			if (main && world) {
+				const snap = () => {
+					main.style.minHeight = '';
+					const cell = parseFloat(getComputedStyle(world).backgroundSize);
+					if (cell > 0) main.style.minHeight = `${Math.ceil(main.offsetHeight / cell) * cell}px`;
+				};
+				snap();
+				addEventListener('resize', snap);
+				document.fonts?.ready.then(snap);
+			}
+		</script>
 	</body>
 </html>

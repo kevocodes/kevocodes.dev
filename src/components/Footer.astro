@@ -4,32 +4,35 @@ import { localizePath, t, type Lang } from '../i18n/ui';
 const { lang } = Astro.props as { lang: Lang };
 ---
 
-<footer class="site-footer">
+<footer class="site-footer cells">
 	<div class="inner">
 		<ul>
+			<li><a href="mailto:kevocodes@outlook.com" data-umami-event="contact-email" data-umami-event-from="footer">kevocodes@outlook.com</a></li>
 			<li><a href="https://github.com/kevocodes" rel="me">GitHub</a></li>
 			<li><a href="https://linkedin.com/in/kevocodes" rel="me">LinkedIn</a></li>
 			<li><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'} data-umami-event="rss-click" data-umami-event-lang={lang}>{t(lang, 'footer.rss')}</a></li>
 			<li><a href={localizePath('/newsletter', lang)}>{t(lang, 'footer.newsletter')}</a></li>
 		</ul>
-		<span class="end-mark" aria-hidden="true"></span>
 	</div>
+	<span class="end-mark" aria-hidden="true"></span>
 </footer>
 
 <style>
 	.site-footer {
-		border-top: 1px solid var(--line);
-		margin-top: var(--space-16);
+		margin-top: var(--cell);
+		grid-auto-rows: var(--cell);
+		position: relative;
 	}
 	.inner {
-		max-width: var(--page);
-		margin-inline: auto;
-		padding: var(--space-8) var(--space-6) var(--space-12);
+		grid-column: 2 / -3;
+		grid-row: 1 / span 2;
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-4);
+	}
+	@media (min-width: 700px) {
+		.inner {
+			grid-row: 1;
+		}
 	}
 	ul {
 		list-style: none;
@@ -38,17 +41,8 @@ const { lang } = Astro.props as { lang: Lang };
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		gap: 0 var(--space-6);
 		font-size: 0.875rem;
-	}
-	li + li::before {
-		content: '';
-		display: inline-block;
-		width: 6px;
-		height: 6px;
-		margin-inline: var(--space-3);
-		background: var(--pixel);
-		border-radius: 8%;
-		vertical-align: 0.1em;
 	}
 	a {
 		color: var(--ink);
@@ -59,9 +53,19 @@ const { lang } = Astro.props as { lang: Lang };
 		color: var(--link);
 	}
 	.end-mark {
-		width: 14px;
-		height: 14px;
+		grid-column: -3 / span 1;
+		grid-row: 2;
+		margin: 1px 0 0 1px;
 		background: var(--pixel);
-		border-radius: 8%;
+	}
+	@media (min-width: 700px) {
+		.end-mark {
+			grid-row: 1;
+		}
+	}
+	.site-footer::after {
+		content: '';
+		grid-column: 1 / -1;
+		grid-row: 3;
 	}
 </style>
