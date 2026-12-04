@@ -21,8 +21,8 @@ Branch: feat/site (fast-forward main, deploy through Dokploy) · Delivery: ask-o
 
 ## Tasks
 
-- [ ] T1 (S7) RSS XSL stylesheet for both feeds. Route: inline.
-- [ ] T2 (S2) Shared inner-page system: page hero, route line, reveals. Route: inline.
+- [x] T1 (S7) RSS: /rss and /es/rss pages in the new system, footer and blog links point there, and the raw feeds get a CSS stylesheet (XSLT is gone from Chrome 158). Route: inline.
+- [x] T2 (S2) Shared inner-page system: page hero, route line, reveals. Route: inline. Commit cb6cc66.
 - [ ] T3 (S3, S4) Blog index with its empty state, plus the post page. Route: inline.
 - [ ] T4 (S4) Talks with its empty state. Route: inline.
 - [ ] T5 (S5) Newsletter page and its confirmation page. Route: inline.
@@ -36,3 +36,6 @@ Route evidence: one parent session, units of one component each, sequential; no 
 - L1 (2026-12-04) User: "si, hacelo vos cuando cambie el CV. Ahora bien, siento que elhome esta excelente, ahora al resto de la web quiero hacerlo asi de ogual de impresionante!"
 - L2 Audit: the inner pages share a plain H1 + rule + panel. They lack the grid-snapped type, route line, reveals and blue blocks. In production, Blog, Talks and Projects are empty, so the empty state is the first impression. Talks renders empty table rows.
 - L3 (2026-12-04) User approved the direction: "Dale demosle asi, para que toda la app sea increible! nada más que aqui ver que pasa con esta pagina" (screenshots: footer RSS link, then the raw XML at kevocodes.dev/rss.xml).
+- L4 Finding: Chrome removed XSLT in Chrome 158 (2026-11-17, https://developer.chrome.com/docs/web-platform/deprecating-xslt), so an XSL feed page would not render in Brave or Chrome. Decision: an HTML /rss page plus a CSS stylesheet on the raw XML (XML + CSS still works). S7 now reads accordingly.
+- L5 (2026-12-04) User mid-task: "Quitale el (pdf)" (CV link). Done in 6c2733b and deployed.
+- L6 T2 done: lib/motion.ts holds reveal() and route(); the home uses route() with unchanged geometry (verified by path and arrival at 1440 and 390). Inner titles are 1.7 cells on a 2-cell line and end in .sq. Posts and projects use .page-head.long.

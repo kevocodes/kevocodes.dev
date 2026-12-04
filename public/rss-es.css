@@ -1,0 +1,6 @@
+/* Spanish feed: same look, Spanish note. */
+@import url('/rss.css');
+
+channel > description::after {
+	content: 'Este es el feed RSS. Pega su dirección en un lector de feeds para seguir los posts nuevos.';
+}

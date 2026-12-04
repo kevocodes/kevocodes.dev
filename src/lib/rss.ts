@@ -10,6 +10,8 @@ export async function feed(lang: Lang, context: APIContext) {
 		title: 'kevocodes',
 		description: t(lang, 'blog.description'),
 		site: context.site!,
+		// Browsers no longer run XSLT, so the raw feed gets a plain CSS stylesheet; people land on /rss instead.
+		stylesheet: lang === 'es' ? '/rss-es.css' : '/rss.css',
 		customData: `<language>${lang}</language>`,
 		items: posts.map((p) => ({
 			title: p.data.title,

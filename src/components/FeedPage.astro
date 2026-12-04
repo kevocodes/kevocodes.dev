@@ -1,0 +1,125 @@
+---
+import { localizePath, t, type Lang } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const feedPath = localizePath('/rss.xml', lang);
+const feedUrl = new URL(feedPath, Astro.site).href;
+// Shown without the scheme so it fits one line on phones; Copy still copies the full address.
+const feedShown = feedUrl.replace(/^https?:\/\//, '');
+---
+
+<header class="page-head">
+	<h1>{t(lang, 'rss.title')}<span class="sq" aria-hidden="true"></span></h1>
+	<p class="lede">{t(lang, 'rss.description')}</p>
+</header>
+
+<section class="address" aria-labelledby="feed-address" data-route-end>
+	<h2 id="feed-address" class="visually-hidden">{t(lang, 'rss.address')}</h2>
+	<code class="url">{feedShown}</code>
+	<button type="button" class="copy" data-copy={feedUrl} data-label={t(lang, 'rss.copy')} data-done={t(lang, 'rss.copied')} hidden>
+		{t(lang, 'rss.copy')}
+	</button>
+</section>
+
+<section class="how" aria-labelledby="feed-how">
+	<h2 id="feed-how" data-rv>{t(lang, 'rss.how')}</h2>
+	<ol>
+		<li data-rv>{t(lang, 'rss.step1')}</li>
+		<li data-rv style="--k:1">{t(lang, 'rss.step2')}</li>
+		<li data-rv style="--k:2">{t(lang, 'rss.step3')}</li>
+	</ol>
+</section>
+
+<p class="links" data-rv>
+	<a href={localizePath('/newsletter', lang)}>{t(lang, 'rss.email')}</a>
+	<a href={feedPath} data-umami-event="rss-click" data-umami-event-lang={lang}>{t(lang, 'rss.raw')}</a>
+</p>
+
+<script>
+	for (const btn of document.querySelectorAll<HTMLButtonElement>('.address .copy')) {
+		if (!navigator.clipboard) continue;
+		btn.hidden = false;
+		btn.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(btn.dataset.copy!);
+				btn.textContent = btn.dataset.done!;
+				setTimeout(() => (btn.textContent = btn.dataset.label!), 1600);
+			} catch {}
+		});
+	}
+</script>
+
+<style>
+	/* The address is the page's one action: a blue block like the home's contact cell, on whole cells. */
+	.address {
+		max-width: none;
+		display: flex;
+		align-items: stretch;
+		min-height: calc(var(--cell) * 2);
+		margin-bottom: var(--cell);
+		background: var(--pixel);
+		color: var(--on-pixel);
+	}
+	.url {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		padding-inline: calc(var(--cell) * 0.4);
+		font-size: clamp(0.8125rem, calc(var(--cell) * 0.32), 1.25rem);
+		overflow-wrap: break-word;
+		user-select: all;
+	}
+	.copy {
+		flex: none;
+		padding-inline: calc(var(--cell) * 0.4);
+		background: transparent;
+		border: 0;
+		border-left: 1px solid color-mix(in srgb, var(--on-pixel) 35%, transparent);
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.copy:hover {
+		background: var(--ink);
+		color: var(--surface);
+	}
+	.how h2 {
+		margin: 0 0 calc(var(--cell) * 0.5);
+		font-size: 1.25rem;
+	}
+	/* Steps counted in mono, each on its own lattice row. */
+	ol {
+		list-style: none;
+		margin: 0 0 var(--cell);
+		padding: 0;
+		counter-reset: step;
+	}
+	li {
+		counter-increment: step;
+		display: flex;
+		gap: var(--space-4);
+		align-items: baseline;
+		padding-block: calc(var(--cell) * 0.3);
+		border-top: 1px solid var(--line);
+	}
+	li:last-child {
+		border-bottom: 1px solid var(--line);
+	}
+	li::before {
+		content: counter(step, decimal-leading-zero);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--link);
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-6);
+	}
+</style>
