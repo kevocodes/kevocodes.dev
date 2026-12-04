@@ -1,0 +1,29 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+const now = ['about.now.1', 'about.now.2', 'about.now.3', 'about.now.4'] as const;
+const ask = ['about.ask.1', 'about.ask.2', 'about.ask.3'] as const;
+const stack = ['TypeScript', 'Python', 'React', 'Next.js', 'NestJS', 'FastAPI', 'Spring Boot', 'PostgreSQL', 'Docker', 'GitHub Actions'];
+---
+
+<h1>{t(lang, 'about.title')}</h1>
+
+<h2>{t(lang, 'about.do')}</h2>
+<p>{t(lang, 'home.intro')}</p>
+
+<h2>{t(lang, 'about.now')}</h2>
+<ul class="pixels">{now.map((k) => <li>{t(lang, k)}</li>)}</ul>
+
+<h2>{t(lang, 'about.ask')}</h2>
+<ul class="pixels">{ask.map((k) => <li>{t(lang, k)}</li>)}</ul>
+
+<h2>{t(lang, 'about.stack')}</h2>
+<ul class="pixels stack">{stack.map((s) => <li>{s}</li>)}</ul>
+
+<h2>{t(lang, 'about.contact')}</h2>
+<ul class="pixels">
+	<li><a href="mailto:kevocodes@outlook.com">kevocodes@outlook.com</a></li>
+	<li><a href="https://github.com/kevocodes" rel="me">GitHub</a></li>
+	<li><a href="https://linkedin.com/in/kevocodes" rel="me">LinkedIn</a></li>
+</ul>

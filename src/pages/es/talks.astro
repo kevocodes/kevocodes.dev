@@ -1,0 +1,9 @@
+---
+import TalksPage from '../../components/TalksPage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { t } from '../../i18n/ui';
+---
+
+<BaseLayout title={`${t('es', 'talks.title')} · kevocodes`} description={t('es', 'talks.description')}>
+	<TalksPage lang="es" />
+</BaseLayout>

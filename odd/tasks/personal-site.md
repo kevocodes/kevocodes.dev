@@ -18,7 +18,7 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
 
 ## Tasks
 
-- [~] T1 (S1, S3, S6) Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
+- [x] T1 (S1, S3, S6) Scaffold Astro + i18n routing, brand tokens, fonts, base layout, Home/About/Talks/404. Foundation done inline (18a1ea7). UI unit delegated to one bounded writer (trigger: long-session context backstop).
 - [ ] T2 (S1, S2, S3) Content pipeline: MDX collections paired by translation, Shiki brand theme, RSS, sitemap + hreflang, Pagefind, OG images. Route: inline.
 - [ ] T3 (S2) AI-agent SEO and JSON-LD: llms.txt, llms-full.txt, .md endpoints, robots.txt. Route: inline.
 - [ ] T4 (S4, S5) Newsletter: Listmonk + Resend SMTP, subscribe endpoint with double opt-in, per-language lists. Route: inline.
@@ -52,3 +52,4 @@ Branch: feat/site · Delivery: ask-on-risk · Checks: astro check, build, Playwr
   - Not wanted: face as protagonist, gradients, 3D, invented tagline, stock-image card grids, an animation on every section.
   - Needed from the user: talk title, event, date, slides and video.
 - L7 Impeccable's concept tournament was skipped: the visual world is the established kevocodes-brand system, and Read surfaces build code-led. Craft floor, detect and shot are still used for verification.
+- L8 T1 UI done by a delegated writer and verified by the parent: build (7 pages), check 0 errors, tests 3/3, impeccable detect [] (no findings). Dark theme checked by the writer; light theme checked by the parent on / and /es/about. Open: the /blog, /newsletter and RSS links stay dead until T2 and T4.

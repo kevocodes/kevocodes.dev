@@ -1,0 +1,165 @@
+---
+import wordmark from '../assets/brand/kevocodes-wordmark.svg';
+import wordmarkReversed from '../assets/brand/kevocodes-wordmark-reversed.svg';
+import { languages, localizePath, stripLang, t, type Lang } from '../i18n/ui';
+
+interface Props {
+	lang: Lang;
+	langs: Lang[];
+}
+
+const { lang, langs } = Astro.props;
+const path = Astro.url.pathname;
+const home = localizePath('/', lang);
+const other: Lang = lang === 'en' ? 'es' : 'en';
+const nav = [
+	['/blog', 'nav.blog'],
+	['/talks', 'nav.talks'],
+	['/about', 'nav.about'],
+	['/newsletter', 'nav.newsletter'],
+] as const;
+const current = stripLang(path);
+---
+
+<header class="site-header">
+	<div class="bar">
+		<a class="logo" href={home} aria-label="kevocodes">
+			<img class="light" src={wordmark.src} width="120" height="18" alt="" />
+			<img class="dark" src={wordmarkReversed.src} width="120" height="18" alt="" />
+		</a>
+		<nav aria-label={t(lang, 'nav.label')}>
+			<ul>
+				{nav.map(([href, key]) => (
+					<li>
+						<a href={localizePath(href, lang)} aria-current={current === href || current.startsWith(href + '/') ? 'page' : undefined}>
+							{t(lang, key)}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+		<div class="tools">
+			{langs.includes(other) && (
+				<a class="switch" href={localizePath(path, other)} hreflang={other} lang={other} title={languages[other]}>
+					{other.toUpperCase()}
+				</a>
+			)}
+			<button type="button" id="theme-toggle" hidden aria-pressed="false" aria-label={t(lang, 'theme.toggle')}>
+				<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+					<rect x="1.5" y="1.5" width="13" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+					<path d="M8 1.5h5.5a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8z" fill="currentColor"></path>
+				</svg>
+			</button>
+		</div>
+	</div>
+</header>
+
+<script>
+	const btn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
+	if (btn) {
+		const root = document.documentElement;
+		const dark = () =>
+			root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+		const sync = () => btn.setAttribute('aria-pressed', String(dark()));
+		btn.hidden = false;
+		sync();
+		btn.addEventListener('click', () => {
+			const next = dark() ? 'light' : 'dark';
+			root.dataset.theme = next;
+			try {
+				localStorage.setItem('theme', next);
+			} catch {}
+			sync();
+		});
+	}
+</script>
+
+<style>
+	.site-header {
+		border-bottom: 1px solid var(--line);
+	}
+	.bar {
+		max-width: var(--page);
+		margin-inline: auto;
+		padding: var(--space-4) var(--space-6);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3) var(--space-8);
+	}
+	.logo {
+		display: block;
+		line-height: 0;
+		margin-right: auto;
+	}
+	.logo img {
+		width: 120px;
+		height: auto;
+	}
+	.dark {
+		display: none;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .light {
+			display: none;
+		}
+		:global(:root:not([data-theme='light'])) .dark {
+			display: block;
+		}
+	}
+	:global(:root[data-theme='dark']) .light {
+		display: none;
+	}
+	:global(:root[data-theme='dark']) .dark {
+		display: block;
+	}
+	nav ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-6);
+	}
+	nav a,
+	.switch {
+		color: var(--ink);
+		text-decoration: none;
+		font-size: 0.875rem;
+		padding-block: var(--space-2);
+		display: inline-block;
+	}
+	nav a:hover,
+	.switch:hover {
+		color: var(--link);
+	}
+	nav a[aria-current='page'] {
+		text-decoration: underline;
+		text-decoration-color: var(--pixel);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.5em;
+	}
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+	.switch {
+		font-weight: 600;
+		padding-inline: var(--space-2);
+	}
+	button {
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		background: none;
+		border: 0;
+		border-radius: var(--radius-sm);
+		color: var(--ink);
+		cursor: pointer;
+	}
+	button:hover {
+		color: var(--link);
+	}
+</style>

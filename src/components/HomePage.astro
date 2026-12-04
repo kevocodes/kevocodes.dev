@@ -1,0 +1,23 @@
+---
+import { localizePath, t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+// Posts arrive with the content pipeline (T2).
+const posts: { title: string; href: string }[] = [];
+---
+
+<h1>{t(lang, 'site.description')}</h1>
+<p class="lede">{t(lang, 'home.intro')}</p>
+
+<h2>{t(lang, 'home.latest')}</h2>
+{
+	posts.length ? (
+		<ul class="posts">
+			{posts.map((p) => (
+				<li><a href={p.href}>{p.title}</a></li>
+			))}
+		</ul>
+	) : (
+		<p class="empty">{t(lang, 'home.empty')}</p>
+	)
+}

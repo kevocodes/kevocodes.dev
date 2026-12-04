@@ -1,5 +1,7 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 import { langFromUrl, t, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -8,19 +10,27 @@ interface Props {
 	langs?: Lang[];
 }
 
-const { title, description, langs } = Astro.props;
+const { title, description, langs = ['en', 'es'] } = Astro.props;
 const lang = langFromUrl(Astro.url);
 ---
 
 <!doctype html>
 <html lang={lang}>
 	<head>
+		<script is:inline>
+			try {
+				var th = localStorage.getItem('theme');
+				if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
+			} catch (e) {}
+		</script>
 		<BaseHead title={title} description={description} langs={langs} />
 	</head>
 	<body>
 		<a class="skip" href="#main">{t(lang, 'skip')}</a>
+		<Header lang={lang} langs={langs} />
 		<main id="main">
 			<slot />
 		</main>
+		<Footer lang={lang} />
 	</body>
 </html>

@@ -1,0 +1,67 @@
+---
+import { localizePath, t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<footer class="site-footer">
+	<div class="inner">
+		<ul>
+			<li><a href="https://github.com/kevocodes" rel="me">GitHub</a></li>
+			<li><a href="https://linkedin.com/in/kevocodes" rel="me">LinkedIn</a></li>
+			<li><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'}>{t(lang, 'footer.rss')}</a></li>
+			<li><a href={localizePath('/newsletter', lang)}>{t(lang, 'footer.newsletter')}</a></li>
+		</ul>
+		<span class="end-mark" aria-hidden="true"></span>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--line);
+		margin-top: var(--space-16);
+	}
+	.inner {
+		max-width: var(--page);
+		margin-inline: auto;
+		padding: var(--space-8) var(--space-6) var(--space-12);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-4);
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		font-size: 0.875rem;
+	}
+	li + li::before {
+		content: '';
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		margin-inline: var(--space-3);
+		background: var(--pixel);
+		border-radius: 8%;
+		vertical-align: 0.1em;
+	}
+	a {
+		color: var(--ink);
+		display: inline-block;
+		padding-block: var(--space-2);
+	}
+	a:hover {
+		color: var(--link);
+	}
+	.end-mark {
+		width: 14px;
+		height: 14px;
+		background: var(--pixel);
+		border-radius: 8%;
+	}
+</style>

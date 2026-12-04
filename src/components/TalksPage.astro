@@ -1,0 +1,33 @@
+---
+import { talks } from '../data/talks';
+import { t, type Lang } from '../i18n/ui';
+
+const { lang } = Astro.props as { lang: Lang };
+const sorted = [...talks].sort((a, b) => b.date.localeCompare(a.date));
+const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+---
+
+<h1>{t(lang, 'talks.title')}</h1>
+{
+	sorted.length ? (
+		<ul class="talks">
+			{sorted.map((talk) => (
+				<li>
+					<h2>{talk.title}</h2>
+					<p class="meta">
+						{talk.event}
+						<span class="sep" aria-hidden="true" />
+						<time datetime={talk.date}>{fmt.format(new Date(talk.date))}</time>
+					</p>
+					<p>
+						{talk.slidesUrl && <a href={talk.slidesUrl}>{t(lang, 'talks.slides')}</a>}
+						{talk.slidesUrl && talk.videoUrl && <span class="sep" aria-hidden="true" />}
+						{talk.videoUrl && <a href={talk.videoUrl}>{t(lang, 'talks.video')}</a>}
+					</p>
+				</li>
+			))}
+		</ul>
+	) : (
+		<p class="empty">{t(lang, 'talks.empty')}</p>
+	)
+}
