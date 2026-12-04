@@ -94,8 +94,8 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 		const h = root.getBoundingClientRect();
 		const head0 = y1 - y0 + Math.abs(x0 - gx); // stub + turn into the gutter
 		const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-		// A page too short to scroll draws the whole route as it opens.
-		if (document.documentElement.scrollHeight - innerHeight < 4) return total;
+		// A page that barely scrolls draws the whole route as it opens.
+		if (document.documentElement.scrollHeight - innerHeight < LEAD) return total;
 		if (scrollY <= 0) return 0;
 		if (scrollY < LEAD) return (scrollY / LEAD) * head0;
 		// The tip races down until it reaches a reading line at 55% of the viewport, then rides it,

@@ -10,7 +10,7 @@ Branch: feat/site (fast-forward main, deploy through Dokploy) · Delivery: ask-o
   - The same two-way scroll reveals as the home (`data-rv`, `.in` / `.on`).
   - Respects prefers-reduced-motion and works without JavaScript.
 - S3. Blog index and post:
-  - On the post, the route line shows reading progress and ends at the end mark.
+  - On the post, the route line shows reading progress, passes the end mark and turns into the subscribe block right after it.
   - The table of contents uses the pixel marker.
   - A blue-block subscribe call, in the style of the home's contact block.
 - S4. Designed empty states for Blog and Talks; production has no posts and no talks yet. Each empty state includes the newsletter signup. Never invent talks or posts. Also fix the empty table rows on Talks, which look like an error.
@@ -23,7 +23,7 @@ Branch: feat/site (fast-forward main, deploy through Dokploy) · Delivery: ask-o
 
 - [x] T1 (S7) RSS: /rss and /es/rss pages in the new system, footer and blog links point there, and the raw feeds get a CSS stylesheet (XSLT is gone from Chrome 158). Route: inline.
 - [x] T2 (S2) Shared inner-page system: page hero, route line, reveals. Route: inline. Commit cb6cc66.
-- [ ] T3 (S3, S4) Blog index with its empty state, plus the post page. Route: inline.
+- [x] T3 (S3, S4) Blog index with its empty state, plus the post page. Route: inline.
 - [ ] T4 (S4) Talks with its empty state. Route: inline.
 - [ ] T5 (S5) Newsletter page and its confirmation page. Route: inline.
 - [ ] T6 (S6) 404 page. Route: inline.
@@ -39,3 +39,4 @@ Route evidence: one parent session, units of one component each, sequential; no 
 - L4 Finding: Chrome removed XSLT in Chrome 158 (2026-11-17, https://developer.chrome.com/docs/web-platform/deprecating-xslt), so an XSL feed page would not render in Brave or Chrome. Decision: an HTML /rss page plus a CSS stylesheet on the raw XML (XML + CSS still works). S7 now reads accordingly.
 - L5 (2026-12-04) User mid-task: "Quitale el (pdf)" (CV link). Done in 6c2733b and deployed.
 - L6 T2 done: lib/motion.ts holds reveal() and route(); the home uses route() with unchanged geometry (verified by path and arrival at 1440 and 390). Inner titles are 1.7 cells on a 2-cell line and end in .sq. Posts and projects use .page-head.long.
+- L7 T3 done: the newsletter CTA is a blue block marked data-route-end; on a page with a route it waits as an outline and fills when the route arrives. Blog index has a lede, rows with a pixel that lands by the date, and always ends in the subscribe block. Empty state: a "// drafting" line with a blinking pixel cursor plus the existing empty copy, set big. Search is hidden when there are no posts. Pages that scroll less than 160px draw the whole route on open. Verified on the production build (empty) and in dev (fixture), at 390 and 1440, light and dark.
