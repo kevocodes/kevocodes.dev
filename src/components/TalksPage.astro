@@ -7,27 +7,83 @@ const sorted = [...talks].sort((a, b) => b.date.localeCompare(a.date));
 const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' });
 ---
 
-<h1>{t(lang, 'talks.title')}</h1>
+<header class="page-head">
+	<h1>{t(lang, 'talks.title')}</h1>
+</header>
 {
 	sorted.length ? (
 		<ul class="talks">
 			{sorted.map((talk) => (
 				<li>
-					<h2>{talk.title}</h2>
-					<p class="meta">
-						{talk.event}
-						<span class="sep" aria-hidden="true" />
-						<time datetime={talk.date}>{fmt.format(new Date(talk.date))}</time>
-					</p>
-					<p>
-						{talk.slidesUrl && <a href={talk.slidesUrl}>{t(lang, 'talks.slides')}</a>}
-						{talk.slidesUrl && talk.videoUrl && <span class="sep" aria-hidden="true" />}
-						{talk.videoUrl && <a href={talk.videoUrl}>{t(lang, 'talks.video')}</a>}
-					</p>
+					<time class="data" datetime={talk.date}>{fmt.format(new Date(talk.date))}</time>
+					<div>
+						<h2>{talk.title}</h2>
+						<p class="data">{talk.event}</p>
+						{(talk.slidesUrl || talk.videoUrl) && (
+							<ul class="chips">
+								{talk.slidesUrl && <li><a class="chip" href={talk.slidesUrl}>{t(lang, 'talks.slides')}</a></li>}
+								{talk.videoUrl && <li><a class="chip" href={talk.videoUrl}>{t(lang, 'talks.video')}</a></li>}
+							</ul>
+						)}
+					</div>
 				</li>
 			))}
 		</ul>
 	) : (
-		<p class="empty">{t(lang, 'talks.empty')}</p>
+		<div class="none">
+			<div class="ghosts" aria-hidden="true">
+				<span></span><span></span><span></span><span></span><span></span><span></span>
+			</div>
+			<p class="empty">{t(lang, 'talks.empty')}</p>
+		</div>
 	)
 }
+
+<style>
+	.talks {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: none;
+		border-top: 1px solid var(--line);
+	}
+	.talks li {
+		display: grid;
+		gap: var(--space-2) var(--space-6);
+		padding-block: calc(var(--cell) * 0.4);
+		border-bottom: 1px solid var(--line);
+	}
+	@media (min-width: 40rem) {
+		.talks li {
+			grid-template-columns: calc(var(--cell) * 4) minmax(0, 1fr);
+		}
+	}
+	.talks h2 {
+		margin: 0 0 var(--space-1);
+		padding: 0;
+		border: 0;
+		font-size: 1.25rem;
+		line-height: 1.3;
+	}
+	.talks .chips {
+		margin-top: var(--space-3);
+	}
+
+	/* Nothing yet: the empty rows of the list, unlit. */
+	.none {
+		max-width: none;
+	}
+	.ghosts {
+		display: grid;
+		grid-auto-rows: var(--cell);
+		grid-template-columns: calc(var(--cell) * 4) minmax(0, 1fr);
+	}
+	.ghosts span {
+		margin: 1px 0 0 1px;
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	.none .empty {
+		margin: var(--cell) 0 0;
+		max-width: var(--measure);
+	}
+</style>

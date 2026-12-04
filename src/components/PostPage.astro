@@ -35,26 +35,24 @@ const jsonld = [
 
 	<div class="post-layout">
 		<article data-pagefind-body data-copy={t(lang, 'post.copy')} data-copied={t(lang, 'post.copied')}>
-			<header>
+			<header class="page-head">
 				<h1>{title}</h1>
-				<p class="meta">
+				<p class="data">
 					<time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang)}</time>
 					{
 						updatedDate && (
-							<>
-								<span class="sep" aria-hidden="true" />
+							<span>
 								{t(lang, 'post.updated')} <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, lang)}</time>
-							</>
+							</span>
 						)
 					}
-					<span class="sep" aria-hidden="true"></span>
-					{t(lang, 'post.readingTime').replace('{n}', String(minutes))}
+					<span>{t(lang, 'post.readingTime').replace('{n}', String(minutes))}</span>
 				</p>
 				{
 					tags.length > 0 && (
-						<ul class="tags">
+						<ul class="chips">
 							{tags.map((tag) => (
-								<li><a href={tagHref(lang, tag)}>{tag}</a></li>
+								<li><a class="chip" href={tagHref(lang, tag)}>{tag}</a></li>
 							))}
 						</ul>
 					)
@@ -133,6 +131,27 @@ const jsonld = [
 		update();
 	}
 
+	// Mark the heading being read in the contents rail.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]')];
+	if (links.length && 'IntersectionObserver' in window) {
+		const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+		const mark = (id: string) => {
+			for (const a of links) a.removeAttribute('aria-current');
+			byId.get(id)?.setAttribute('aria-current', 'location');
+		};
+		const seen = new Set<string>();
+		const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
+		const io = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
+				const first = heads.find((h) => seen.has(h.id));
+				if (first) mark(first.id);
+			},
+			{ rootMargin: '0px 0px -65% 0px' },
+		);
+		for (const h of heads) io.observe(h);
+	}
+
 	const article = document.querySelector<HTMLElement>('article[data-copy]');
 	if (article) {
 		const { copy = 'Copy', copied = 'Copied' } = article.dataset;
@@ -192,26 +211,14 @@ const jsonld = [
 			align-items: start;
 		}
 	}
-	header h1 {
-		margin-bottom: var(--space-3);
+	.page-head .data {
+		margin-top: calc(var(--cell) * 0.4);
 	}
-	header .meta {
-		margin: 0;
-	}
-	.tags {
-		list-style: none;
-		margin: var(--space-3) 0 var(--space-8);
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-4);
-		font-size: 0.875rem;
-	}
-	.tags a {
-		display: inline-block;
-		padding-block: var(--space-1);
+	.page-head .chips {
+		margin-top: var(--space-4);
 	}
 
+	/* Contents rail: one hairline, the heading being read is marked. */
 	.toc {
 		display: none;
 	}
@@ -220,6 +227,8 @@ const jsonld = [
 			display: block;
 			position: sticky;
 			top: var(--space-8);
+			padding-left: var(--space-4);
+			border-left: 1px solid var(--line);
 			font-size: 0.875rem;
 			max-height: calc(100vh - var(--space-16));
 			overflow-y: auto;
@@ -238,6 +247,7 @@ const jsonld = [
 		line-height: 1.4;
 	}
 	.toc a {
+		position: relative;
 		display: block;
 		padding-block: var(--space-1);
 		color: var(--ink-muted);
@@ -246,12 +256,27 @@ const jsonld = [
 	.toc a:hover {
 		color: var(--link);
 	}
+	.toc a[aria-current] {
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.toc a[aria-current]::before {
+		content: '';
+		position: absolute;
+		left: calc(-1 * var(--space-4) - 3.5px);
+		top: 0.75em;
+		width: 6px;
+		height: 6px;
+		background: var(--pixel);
+	}
 	.toc .d3 {
 		padding-left: var(--space-4);
 	}
 
 	.prose :global(h2) {
-		margin-top: var(--space-12);
+		margin-top: var(--cell);
+		padding-top: calc(var(--cell) * 0.5);
+		border-top: 1px solid var(--line);
 		scroll-margin-top: var(--space-6);
 	}
 	.prose :global(h3) {
@@ -273,14 +298,12 @@ const jsonld = [
 		font-size: 0.875em;
 		padding: 0.1em 0.35em;
 		border: 1px solid var(--line);
-		border-radius: var(--radius-sm);
 		background: var(--surface-raised);
 	}
 	.prose :global(blockquote) {
 		margin: var(--space-6) 0;
 		padding: var(--space-4) var(--space-6);
 		border: 1px solid var(--line);
-		border-radius: var(--radius-md);
 		background: var(--surface-raised);
 	}
 	.prose :global(blockquote > :last-child) {
@@ -297,10 +320,10 @@ const jsonld = [
 	.prose :global(td) {
 		text-align: left;
 		padding: var(--space-2) var(--space-4);
-		border-bottom: 1px solid var(--line);
+		border: 1px solid var(--line);
 	}
 	.prose :global(th) {
-		border-bottom-color: var(--ink-muted);
+		background: var(--surface-raised);
 		white-space: nowrap;
 	}
 
@@ -308,7 +331,6 @@ const jsonld = [
 		position: relative;
 		margin: var(--space-6) 0;
 		border: 1px solid var(--line);
-		border-radius: var(--radius-md);
 		background: var(--surface-raised);
 		overflow: hidden;
 	}
@@ -342,19 +364,22 @@ const jsonld = [
 	}
 	.prose :global(.copy) {
 		position: absolute;
-		top: var(--space-1);
-		right: var(--space-2);
-		padding: var(--space-1) var(--space-3);
+		top: 0;
+		right: 0;
+		min-height: 36px;
+		padding: 0 var(--space-3);
 		font: inherit;
 		font-size: 0.8125rem;
 		color: var(--ink);
 		background: var(--surface-raised);
-		border: 1px solid var(--line);
-		border-radius: var(--radius-sm);
+		border: 0;
+		border-left: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
 		cursor: pointer;
 	}
 	.prose :global(.copy:hover) {
-		color: var(--link);
+		background: var(--ink);
+		color: var(--surface);
 	}
 
 	.md-link {
@@ -362,21 +387,30 @@ const jsonld = [
 		font-size: 0.875rem;
 	}
 	.pager {
+		max-width: none;
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-		gap: var(--space-6);
-		margin-top: var(--space-16);
-		padding-top: var(--space-6);
-		border-top: 1px solid var(--line);
+		gap: var(--space-2);
+		margin-top: calc(var(--cell) * 2);
 	}
 	.pager a {
-		display: block;
-		text-decoration: none;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: calc(var(--cell) * 2);
+		padding: var(--space-3) var(--space-4);
 		color: var(--ink);
+		text-decoration: none;
+		background: var(--surface-raised);
+		border: 1px solid var(--line);
 	}
-	.pager a:hover .t {
-		color: var(--link);
-		text-decoration: underline;
+	.pager a:hover {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--surface);
+	}
+	.pager a:hover .meta {
+		color: inherit;
 	}
 	.pager .next {
 		text-align: right;

@@ -4,11 +4,62 @@ import { t } from '../i18n/ui';
 ---
 
 <BaseLayout title={`${t('en', 'notfound.title')} · kevocodes`} description={t('en', 'notfound.body')} langs={['en']}>
-	<h1>{t('en', 'notfound.title')}</h1>
-	<p>{t('en', 'notfound.body')}</p>
-	<p><a href="/">{t('en', 'notfound.home')}</a></p>
+	<header class="page-head">
+		<h1>{t('en', 'notfound.title')}</h1>
+	</header>
 
-	<h2 lang="es">{t('es', 'notfound.title')}</h2>
-	<p lang="es">{t('es', 'notfound.body')}</p>
-	<p><a lang="es" href="/es">{t('es', 'notfound.home')}</a></p>
+	<div class="langs">
+		<section>
+			<p>{t('en', 'notfound.body')}</p>
+			<p><a class="go" href="/">{t('en', 'notfound.home')}</a></p>
+		</section>
+		<section lang="es">
+			<h2>{t('es', 'notfound.title')}</h2>
+			<p>{t('es', 'notfound.body')}</p>
+			<p><a class="go" href="/es">{t('es', 'notfound.home')}</a></p>
+		</section>
+	</div>
+
+	<span class="lost" aria-hidden="true"></span>
 </BaseLayout>
+
+<style>
+	.langs {
+		max-width: none;
+		display: grid;
+		gap: var(--cell);
+	}
+	@media (min-width: 40rem) {
+		.langs {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.langs h2 {
+		margin: 0 0 var(--space-3);
+		font-size: 1.25rem;
+	}
+	.go {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 var(--space-4);
+		color: var(--ink);
+		text-decoration: none;
+		background: var(--surface-raised);
+		border: 1px solid var(--line);
+	}
+	.go:hover {
+		background: var(--ink);
+		border-color: var(--ink);
+		color: var(--surface);
+	}
+
+	/* The one live cell slipped half a cell off the lattice. */
+	.lost {
+		display: block;
+		margin: calc(var(--cell) * 1.5) 0 0 calc(var(--cell) * 3.5);
+		width: calc(var(--cell) - 1px);
+		height: calc(var(--cell) - 1px);
+		background: var(--pixel);
+	}
+</style>

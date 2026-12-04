@@ -4,6 +4,29 @@ import { localizePath, t, type Lang } from '../i18n/ui';
 const { lang } = Astro.props as { lang: Lang };
 ---
 
-<h1>{t(lang, 'newsletter.confirmed.title')}</h1>
-<p class="lede">{t(lang, 'newsletter.confirmed.body')}</p>
-<p><a href={localizePath('/blog', lang)}>{t(lang, 'newsletter.confirmed.back')}</a></p>
+<header class="page-head">
+	<h1>{t(lang, 'newsletter.confirmed.title')}</h1>
+	<p class="lede">{t(lang, 'newsletter.confirmed.body')}</p>
+</header>
+<p><a class="action" href={localizePath('/blog', lang)}>{t(lang, 'newsletter.confirmed.back')}</a></p>
+
+<style>
+	/* The one primary action: a lit cell that inverts on hover. */
+	.action {
+		display: inline-flex;
+		align-items: center;
+		min-height: max(44px, var(--cell));
+		padding: 0 var(--space-6);
+		font-weight: 600;
+		color: var(--on-pixel);
+		background: var(--pixel);
+		text-decoration: none;
+	}
+	.action:hover {
+		background: var(--ink);
+		color: var(--surface);
+	}
+	.action:focus-visible {
+		outline-color: var(--ink);
+	}
+</style>

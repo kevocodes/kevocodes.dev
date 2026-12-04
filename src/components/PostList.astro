@@ -18,20 +18,10 @@ const { lang, posts, detailed = false } = Astro.props;
 			<li>
 				<a class="title" href={postHref(lang, slugOf(p.id))}>{p.data.title}</a>
 				{detailed && <p class="desc">{p.data.description}</p>}
-				<p class="meta">
+				<p class="data">
 					<time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate, lang)}</time>
-					{detailed && (
-						<>
-							<span class="sep" aria-hidden="true" />
-							{t(lang, 'post.readingTime').replace('{n}', String(readingMinutes(p.body)))}
-							{p.data.tags.map((tag) => (
-								<>
-									<span class="sep" aria-hidden="true" />
-									{tag}
-								</>
-							))}
-						</>
-					)}
+					{detailed && <span>{t(lang, 'post.readingTime').replace('{n}', String(readingMinutes(p.body)))}</span>}
+					{detailed && p.data.tags.map((tag) => <span>{tag}</span>)}
 				</p>
 			</li>
 		))
@@ -43,29 +33,57 @@ const { lang, posts, detailed = false } = Astro.props;
 		list-style: none;
 		margin: 0;
 		padding: 0;
-	}
-	li {
-		padding-block: var(--space-4);
-		border-bottom: 1px solid var(--line);
+		max-width: none;
 	}
 	li:first-child {
-		padding-top: 0;
+		border-top: 1px solid var(--line);
+	}
+	li {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-1);
+		min-height: calc(var(--cell) * 2);
+		padding: calc(var(--cell) * 0.35) var(--space-3);
+		margin-inline: calc(-1 * var(--space-3));
+		border-bottom: 1px solid var(--line);
+	}
+	li:hover {
+		background: var(--surface-raised);
+	}
+	li:has(.title:focus-visible) {
+		outline: 2px solid var(--pixel);
+		outline-offset: -2px;
 	}
 	.title {
 		font-weight: 600;
 		font-size: 1.125rem;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.title:hover {
+	.title::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.title:focus-visible {
+		outline: none;
+	}
+	li:hover .title {
 		color: var(--link);
 		text-decoration: underline;
 	}
 	.desc {
-		margin: var(--space-1) 0 var(--space-2);
+		margin: 0;
+		max-width: var(--measure);
 		color: var(--ink);
+		font-size: 0.9375rem;
+		line-height: 1.5;
 	}
-	.meta {
-		margin: var(--space-1) 0 0;
+	.data {
+		margin-top: var(--space-1);
 	}
 </style>

@@ -12,7 +12,7 @@ const { lang, slug } = Astro.props;
 
 <section class="comments" aria-labelledby="comments-title" data-pagefind-ignore>
 	<h2 id="comments-title">{t(lang, 'comments.title')}</h2>
-	<noscript><p class="meta">{t(lang, 'comments.noscript')}</p></noscript>
+	<noscript><p class="data">{t(lang, 'comments.noscript')}</p></noscript>
 	<div
 		class="giscus-host"
 		data-repo="kevocodes/kevocodes.dev"
@@ -73,6 +73,12 @@ const { lang, slug } = Astro.props;
 
 <style>
 	.comments {
-		margin-top: var(--space-16);
+		margin-top: calc(var(--cell) * 2);
+		padding-top: calc(var(--cell) * 0.5);
+		border-top: 1px solid var(--line);
+	}
+	.comments h2 {
+		margin: 0 0 var(--space-4);
+		font-size: 1.25rem;
 	}
 </style>

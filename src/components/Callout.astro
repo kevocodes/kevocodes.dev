@@ -10,7 +10,7 @@ const lang = langFromUrl(Astro.url);
 ---
 
 <aside class:list={['callout', type]}>
-	<p class="label"><span class="sep" aria-hidden="true"></span>{t(lang, `callout.${type}`)}</p>
+	<p class="label">{t(lang, `callout.${type}`)}</p>
 	<div class="body"><slot /></div>
 </aside>
 
@@ -19,20 +19,25 @@ const lang = langFromUrl(Astro.url);
 		margin-block: var(--space-6);
 		padding: var(--space-4) var(--space-6);
 		border: 1px solid var(--line);
-		border-radius: var(--radius-md);
 		background: var(--surface-raised);
 	}
 	.warning {
-		border-color: var(--pixel);
-		background: color-mix(in srgb, var(--pixel) 8%, var(--surface));
+		border-color: var(--ink);
 	}
 	.label {
-		margin: 0 0 var(--space-1);
-		font-size: 0.875rem;
+		display: inline-block;
+		margin: 0 0 var(--space-2);
+		padding: 0 var(--space-2);
+		font-size: 0.8125rem;
 		font-weight: 600;
+		line-height: 1.6;
+		color: var(--ink-muted);
+		border: 1px solid currentColor;
 	}
-	.label .sep {
-		margin-left: 0;
+	.warning .label {
+		color: var(--surface);
+		background: var(--ink);
+		border-color: var(--ink);
 	}
 	.body :global(p:last-child) {
 		margin-bottom: 0;

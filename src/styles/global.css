@@ -147,16 +147,6 @@ ul.stack li {
 	margin: 0;
 }
 
-ul.talks {
-	list-style: none;
-	padding: 0;
-}
-
-ul.talks h2 {
-	font-size: 1.25rem;
-	margin: var(--space-8) 0 var(--space-1);
-}
-
 .meta {
 	color: var(--ink-muted);
 	font-size: 0.875rem;
@@ -247,6 +237,15 @@ main.reading {
 	padding: var(--cell) var(--cell) var(--cell);
 }
 
+@media (max-width: 699px) {
+	/* Phones: the column takes every cell, with half a cell of padding. */
+	main.reading {
+		--rw: calc(var(--cols) * var(--cell));
+		margin-left: var(--off);
+		padding-inline: calc(var(--cell) * 0.5);
+	}
+}
+
 main.bleed {
 	max-width: none;
 	padding: 0;
@@ -272,28 +271,86 @@ html {
 	caret-color: var(--pixel);
 }
 
-/* The live cell: ghost by default, lit where the reader is. */
-.slot {
-	margin: 1px 0 0 1px;
-	box-shadow: inset 0 0 0 1px var(--line);
+/* ---- Reading pages: header on whole cells, data, chips ---- */
+
+/* Title set on the lattice: one line of title is one cell tall. */
+main.reading h1 {
+	font-size: max(1.75rem, calc(var(--cell) * 0.78));
+	line-height: var(--cell);
+	letter-spacing: -0.03em;
+	font-weight: 700;
+	margin: 0;
 }
 
-.slot.on {
+.page-head {
+	margin-bottom: var(--cell);
+	padding-bottom: calc(var(--cell) * 0.5);
+	border-bottom: 1px solid var(--line);
+}
+
+.page-head {
+	max-width: none;
+}
+
+.page-head > * {
+	max-width: var(--measure);
+}
+
+.page-head .lede {
+	margin: calc(var(--cell) * 0.4) 0 0;
+}
+
+/* Dates, reading time and the like: mono is data. */
+.data {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-4);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	line-height: 1.5;
+	color: var(--ink-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Tags as small cells; the selected one is lit. */
+.chips {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0 var(--space-3);
+	font-size: 0.8125rem;
+	color: var(--ink);
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
+	text-decoration: none;
+}
+
+.chip:hover {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--surface);
+}
+
+.chip[aria-current='page'] {
 	background: var(--pixel);
-	box-shadow: none;
+	border-color: var(--pixel);
+	color: var(--on-pixel);
 }
 
-/* Every reading page starts on one lit cell. */
-main.reading {
-	position: relative;
-}
-
-main.reading::before {
-	content: '';
-	position: absolute;
-	left: calc(-1 * var(--cell));
-	top: var(--cell);
-	width: var(--cell);
-	height: var(--cell);
-	background: var(--pixel);
+@media (prefers-reduced-motion: no-preference) {
+	.chip {
+		transition:
+			color 120ms cubic-bezier(0.23, 1, 0.32, 1),
+			background-color 120ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
 }

@@ -1,12 +1,12 @@
 <span class="end-mark" aria-hidden="true"></span>
 
 <style>
+	/* The last lit cell: the article is read to the end. One whole cell, inset 1px. */
 	.end-mark {
 		display: block;
-		margin-top: var(--space-12);
-		width: 14px;
-		height: 14px;
+		margin: calc(var(--cell) * 1.5) 0 0 1px;
+		width: calc(var(--cell) - 1px);
+		height: calc(var(--cell) - 1px);
 		background: var(--pixel);
-		border-radius: 8%;
 	}
 </style>

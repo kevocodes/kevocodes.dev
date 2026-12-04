@@ -10,7 +10,9 @@ const tags = tagsOf(all);
 const blog = localizePath('/blog', lang);
 ---
 
-<h1>{tag ? t(lang, 'blog.tagTitle').replace('{tag}', tag) : t(lang, 'blog.title')}</h1>
+<header class="page-head">
+	<h1>{tag ? t(lang, 'blog.tagTitle').replace('{tag}', tag) : t(lang, 'blog.title')}</h1>
+</header>
 
 <div class="search-wrap" hidden data-pagefind-ignore>
 	<label for="search-input" class="search-label">{t(lang, 'blog.search')}</label>
@@ -22,10 +24,10 @@ const blog = localizePath('/blog', lang);
 {
 	tags.length > 0 && (
 		<nav class="tags" aria-label={t(lang, 'blog.tags')}>
-			<ul>
-				<li><a href={blog} aria-current={tag ? undefined : 'page'}>{t(lang, 'blog.all')}</a></li>
+			<ul class="chips">
+				<li><a class="chip" href={blog} aria-current={tag ? undefined : 'page'}>{t(lang, 'blog.all')}</a></li>
 				{tags.map((x) => (
-					<li><a href={tagHref(lang, x)} aria-current={x === tag ? 'page' : undefined}>{x}</a></li>
+					<li><a class="chip" href={tagHref(lang, x)} aria-current={x === tag ? 'page' : undefined}>{x}</a></li>
 				))}
 			</ul>
 		</nav>
@@ -34,7 +36,7 @@ const blog = localizePath('/blog', lang);
 
 {posts.length ? <PostList lang={lang} posts={posts} detailed /> : <p class="empty">{t(lang, 'blog.empty')}</p>}
 
-<p class="meta rss"><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'} data-umami-event="rss-click" data-umami-event-lang={lang}>{t(lang, 'blog.rss')}</a></p>
+<p class="rss"><a href={lang === 'es' ? '/es/rss.xml' : '/rss.xml'} data-umami-event="rss-click" data-umami-event-lang={lang}>{t(lang, 'blog.rss')}</a></p>
 
 <script>
 	// Search needs the Pagefind bundle written at build time and JS; otherwise the box stays hidden.
@@ -53,44 +55,54 @@ const blog = localizePath('/blog', lang);
 </script>
 
 <style>
+	.search-wrap {
+		margin-bottom: var(--space-6);
+	}
 	.search-label {
 		display: block;
+		font-size: 0.875rem;
 		font-weight: 600;
 		margin-bottom: var(--space-2);
 	}
 
 	.search {
-		margin-bottom: var(--space-6);
 		--pagefind-ui-scale: 0.9;
 		--pagefind-ui-primary: var(--pixel);
 		--pagefind-ui-text: var(--ink);
-		--pagefind-ui-background: var(--surface);
-		--pagefind-ui-border: var(--line);
+		--pagefind-ui-background: var(--surface-raised);
+		--pagefind-ui-border: var(--ink-muted);
 		--pagefind-ui-border-width: 1px;
-		--pagefind-ui-border-radius: 8px;
+		--pagefind-ui-border-radius: 0px;
 		--pagefind-ui-font: var(--font-sans);
 	}
-	.tags ul {
-		list-style: none;
-		margin: 0 0 var(--space-8);
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-4);
-		font-size: 0.875rem;
+	.search :global(.pagefind-ui__search-input) {
+		height: max(44px, var(--cell));
+		font-weight: 400;
+		border-radius: 0;
 	}
-	.tags a {
-		display: inline-block;
-		padding-block: var(--space-2);
+	.search :global(.pagefind-ui__search-clear),
+	.search :global(.pagefind-ui__button) {
+		border-radius: 0;
+	}
+	.search :global(.pagefind-ui__result) {
+		border-top: 1px solid var(--line);
+	}
+	.search :global(.pagefind-ui__result-link) {
 		color: var(--ink);
 	}
-	.tags a[aria-current='page'] {
-		text-decoration: underline;
-		text-decoration-color: var(--pixel);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.4em;
+	.search :global(.pagefind-ui__result-link:hover) {
+		color: var(--link);
+	}
+	.search :global(mark) {
+		background: color-mix(in srgb, var(--pixel) 22%, transparent);
+		color: inherit;
+	}
+
+	.tags {
+		margin-bottom: var(--cell);
 	}
 	.rss {
-		margin-top: var(--space-8);
+		margin: var(--cell) 0 0;
+		font-size: 0.875rem;
 	}
 </style>
