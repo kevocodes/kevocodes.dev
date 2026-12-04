@@ -14,8 +14,8 @@ interface Props {
 
 const { lang, projects = published, preview = false } = Astro.props;
 const pairs = Math.ceil(projects.length / 2);
-const workRows = `--rows-m:${projects.length * 5};--rows-t:${pairs * 4};--after-m:${3 + projects.length * 5 + (preview ? 1 : 0)};--after-t:${3 + pairs * 4 + (preview ? 1 : 0)};--end-m:${4 + projects.length * 5 + (preview ? 1 : 0)};--end-t:${4 + pairs * 4 + (preview ? 1 : 0)}`;
-const posts = (await getPosts(lang)).slice(0, 4);
+const workRows = `--rows-m:${projects.length * 6};--rows-t:${pairs * 4};--after-m:${3 + projects.length * 6 + (preview ? 1 : 0)};--after-t:${3 + pairs * 4 + (preview ? 1 : 0)};--end-m:${4 + projects.length * 6 + (preview ? 1 : 0)};--end-t:${4 + pairs * 4 + (preview ? 1 : 0)}`;
+const posts = (await getPosts(lang)).slice(0, 3);
 
 // The real wordmark, inlined so its letters follow the theme and its square can come alive.
 const mark = markRaw
@@ -30,42 +30,22 @@ const areas = [
 ] as const;
 const email = 'kevocodes@outlook.com';
 
-// Trajectory: one column per quarter from the first role's year to now; each role is a bar of cells.
-const now = new Date();
-const startYear = Number(experience[0].start.slice(0, 4));
-const quarter = (ym: string | null) => {
-	const [y, m] = ym ? ym.split('-').map(Number) : [now.getFullYear(), now.getMonth() + 1];
-	return (y - startYear) * 4 + Math.floor((m - 1) / 3);
-};
-const quarters = quarter(null) + 1;
-const years = Array.from({ length: Math.ceil(quarters / 4) }, (_, i) => startYear + i);
+// Trajectory: newest first; the degree is a footnote, not an entry.
+const roles = [...experience].reverse();
 const fmtYear = (ym: string | null) => (ym ? ym.slice(0, 4) : t(lang, 'home.now'));
-const tracks = [
-	...experience.map((e) => ({ kind: 'role' as const, q0: quarter(e.start), q1: quarter(e.end), current: e.end === null, e })),
-	{ kind: 'edu' as const, q0: quarter(`${education.year}-01`), q1: Math.min(quarter(`${education.year}-12`), quarters - 1), current: false, e: null },
-].map((tr, i) => {
-	const bc = 2 + tr.q0;
-	const bs = tr.q1 - tr.q0 + 1;
-	const roomLeft = bc - 2;
-	const roomRight = quarters + 1 - (bc + bs - 1);
-	const left = roomLeft > roomRight;
-	const row = 3 + i * 2;
-	return {
-		...tr,
-		style: [
-			`--bc:${bc}`,
-			`--bs:${bs}`,
-			`--row:${row}`,
-			`--lc:${left ? `2 / ${bc - 1}` : `${bc + bs + 1} / -2`}`,
-			`--la:${left ? 'end' : 'start'}`,
-			`--q0:${tr.q0}`,
-			`--qn:${bs}`,
-			`--qs:${quarters}`,
-			`--srow:${3 + i * 5}`,
-		].join(';'),
-	};
-});
-const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length * 2};--end-s:${3 + tracks.length * 5}`;
+const years = (e: (typeof roles)[number]) => {
+	const a = fmtYear(e.start);
+	const b = fmtYear(e.end);
+	return a === b ? a : `${a} – ${b}`;
+};
+const nr = roles.length;
+const trajRows = `--rows-m:${nr * 5};--rows-t:${nr * 3};--rows-d:${nr * 2};--deg-m:${3 + nr * 5};--deg-t:${3 + nr * 3};--deg-d:${3 + nr * 2};--end-m:${5 + nr * 5};--end-t:${5 + nr * 3};--end-d:${5 + nr * 2}`;
+
+// Writing: up to three post cards plus a newsletter card, so the section never looks empty.
+const cards = Math.max(posts.length, 1) + 1;
+const cardPairs = Math.ceil(cards / 2);
+const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:${3 + cards * 6};--after-t:${3 + cardPairs * 4};--end-m:${4 + cards * 6};--end-t:${4 + cardPairs * 4}`;
+
 ---
 
 <div class="home">
@@ -125,53 +105,38 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 
 	<section class="trajectory cells" aria-labelledby="trajectory-title" style={trajRows}>
 		<h2 id="trajectory-title">{t(lang, 'home.trajectory')}</h2>
-		<ol class="tracks">
+		<ol class="ledger">
 			{
-				tracks.map((tr) => (
-					<li class:list={['track', { current: tr.current, edu: tr.kind === 'edu' }]} style={tr.style}>
-						<span class="bar" aria-hidden="true" />
-						<div class="label">
-							{tr.kind === 'role' ? (
-								<>
-									<p class="role">
-										{tr.e.role[lang]} <span class="at">· {tr.e.company[lang]}</span>
-									</p>
-									<p class="when">
-										{fmtYear(tr.e.start)} – {fmtYear(tr.e.end)}
-									</p>
-									<p class="what">{tr.e.summary[lang]}</p>
-								</>
-							) : (
-								<>
-									<p class="role">{education.degree[lang]}</p>
-									<p class="when">{education.year}</p>
-									<p class="what">{education.school}</p>
-								</>
-							)}
-						</div>
+				roles.map((e) => (
+					<li class:list={['entry', { current: e.end === null }]}>
+						<p class="when">{years(e)}</p>
+						<p class="role">
+							{e.role[lang]} <span class="at">· {e.company[lang]}</span>
+						</p>
+						<p class="what">{e.summary[lang]}</p>
 					</li>
 				))
 			}
 		</ol>
-		<div class="axis" aria-hidden="true">
-			{years.map((y, i) => <span style={`--yc:${2 + i * 4}`}>{y}</span>)}
-		</div>
+		<p class="degree">
+			<span class="degree-name">{education.degree[lang]}</span> · {education.school} · {education.year}
+		</p>
 	</section>
 
 	{
 		projects.length > 0 && (
 			<section class="work cells" aria-labelledby="work-title" style={workRows}>
 				<h2 id="work-title">{t(lang, 'home.work')}</h2>
-				<ul class="projects">
+				<ul class="card-list">
 					{projects.map((p) => (
-						<li class="project">
+						<li class="card">
 							<a href={p.links.live ?? p.links.repo} data-umami-event="project-open" data-umami-event-project={p.slug}>
-								<span class="project-name">{p.name}</span>
-								<span class="project-summary">{p.summary[lang]}</span>
-								<span class="project-meta">
+								<span class="card-title">{p.name}</span>
+								<span class="card-text">{p.summary[lang]}</span>
+								<span class="card-meta">
 									{p.year} · {p.stack.join(' · ')}
 								</span>
-								<svg class="project-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+								<svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 							</a>
 						</li>
 					))}
@@ -186,28 +151,47 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		<p class="rest">{t(lang, 'home.stance.rest')}</p>
 	</section>
 
-	<section class="writing cells" aria-labelledby="writing-title" style={`--n:${posts.length || 1};--more:${3 + (posts.length || 1)}`}>
+	<section class="writing cells" aria-labelledby="writing-title" style={writingRows}>
 		<h2 id="writing-title">{t(lang, 'home.latest')}</h2>
-		{
-			posts.length ? (
-				<ul class="posts">
-					{posts.map((p) => (
-						<li>
-							<a href={postHref(lang, slugOf(p.id))}>
-								<span class="post-title">{p.data.title}</span>
+		<ul class="card-list">
+			{
+				posts.map((p) => (
+					<li class="card">
+						<a href={postHref(lang, slugOf(p.id))}>
+							<span class="card-title">{p.data.title}</span>
+							<span class="card-text">{p.data.description}</span>
+							<span class="card-meta">
 								<time datetime={p.data.pubDate.toISOString()}>{formatDate(p.data.pubDate, lang)}</time>
-							</a>
-						</li>
-					))}
-				</ul>
-			) : (
-				<p class="empty">{t(lang, 'home.empty')}</p>
+							</span>
+							<svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+						</a>
+					</li>
+				))
+			}
+			{
+				posts.length === 0 && (
+					<li class="card card-empty">
+						<p class="card-text">{t(lang, 'home.empty')}</p>
+					</li>
+				)
+			}
+			<li class="card card-news">
+				<a href={localizePath('/newsletter', lang)} data-umami-event="home-newsletter">
+					<span class="card-title">{t(lang, 'newsletter.cta.title')}</span>
+					<span class="card-text">{t(lang, 'newsletter.description')}</span>
+					<span class="card-meta">{t(lang, 'newsletter.subscribe')}</span>
+					<svg class="card-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+				</a>
+			</li>
+		</ul>
+		{
+			posts.length > 0 && (
+				<a class="more" href={localizePath('/blog', lang)}>
+					{t(lang, 'home.allPosts')}
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+				</a>
 			)
 		}
-		<a class="more" href={localizePath(posts.length ? '/blog' : '/newsletter', lang)}>
-			{posts.length ? t(lang, 'home.allPosts') : t(lang, 'home.subscribe')}
-			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
-		</a>
 	</section>
 
 	<section class="close cells" id="contact" aria-labelledby="close-title">
@@ -325,6 +309,9 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 	.home > section {
 		position: relative;
 		z-index: 1;
+	}
+	.home > section + section {
+		margin-top: var(--cell);
 	}
 
 	/* ---- The route to contact ---- */
@@ -594,7 +581,7 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		grid-row: 26;
 	}
 
-	/* ---- Trajectory: each role is a bar of quarter cells, a staircase up to now ---- */
+	/* ---- Trajectory: a ledger, newest first; the degree is a footnote ---- */
 	.trajectory h2 {
 		grid-column: 2 / span 10;
 		grid-row: 1 / span 2;
@@ -603,39 +590,40 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		font-size: max(1.25rem, calc(var(--cell) * 0.5));
 		line-height: 1;
 	}
-	.tracks {
-		display: contents;
-		list-style: none;
-	}
-	.track {
+	.ledger {
 		grid-column: 2 / -2;
-		grid-row: var(--srow) / span 5;
-	}
-	.bar {
-		display: block;
-		height: calc(var(--cell) - 1px);
-		width: calc(max(var(--cell), round(calc(var(--qn) / var(--qs) * 100%), var(--cell))) - 1px);
-		margin: 1px 0 0 calc(round(down, calc(var(--q0) / var(--qs) * 100%), var(--cell)) + 1px);
-		background: color-mix(in srgb, var(--ink) 16%, transparent);
-	}
-	.current .bar {
-		background: var(--pixel);
-	}
-	.edu .bar {
-		background: transparent;
-		box-shadow: inset 0 0 0 1px var(--ink-muted);
-	}
-	.track:hover .bar {
-		background: color-mix(in srgb, var(--pixel) 55%, transparent);
-	}
-	.current:hover .bar {
-		background: var(--pixel);
-	}
-	.label {
-		padding-top: 6px;
-	}
-	.label p {
+		grid-row: 3 / span var(--rows-m);
+		list-style: none;
 		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: subgrid;
+		grid-auto-rows: var(--cell);
+	}
+	.entry {
+		grid-column: 1 / -1;
+		grid-row: span 5;
+		margin: 1px 0 0 1px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 4px;
+		padding-inline: calc(var(--cell) * 0.4);
+	}
+	.entry p {
+		margin: 0;
+	}
+	.entry.current {
+		background: var(--surface-raised);
+	}
+	.when {
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--ink-muted);
+		font-variant-numeric: tabular-nums;
+	}
+	.current .when {
+		color: var(--link);
 	}
 	.role {
 		font-weight: 600;
@@ -645,35 +633,30 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		font-weight: 400;
 		color: var(--ink-muted);
 	}
-	.when {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--ink-muted);
-		font-variant-numeric: tabular-nums;
-	}
 	.what {
-		font-size: 0.875rem;
-		line-height: 1.45;
+		font-size: 0.9375rem;
+		line-height: 1.5;
 		color: var(--ink-muted);
 		text-wrap: pretty;
 	}
-	.axis {
-		display: contents;
-	}
-	.axis span {
-		display: none;
-		align-self: start;
-		padding-top: 6px;
-		border-left: 1px solid var(--ink-muted);
-		padding-left: 6px;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
+	.degree {
+		grid-column: 2 / -2;
+		grid-row: var(--deg-m) / span 2;
+		align-self: center;
+		margin: 0;
+		padding-inline: calc(var(--cell) * 0.4);
+		font-size: 0.875rem;
+		line-height: 1.5;
 		color: var(--ink-muted);
+	}
+	.degree-name {
+		color: var(--ink);
+		font-weight: 600;
 	}
 	.trajectory::after {
 		content: '';
 		grid-column: 1;
-		grid-row: var(--end-s);
+		grid-row: var(--end-m);
 	}
 
 	/* ---- Work ---- */
@@ -685,7 +668,7 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		font-size: max(1.25rem, calc(var(--cell) * 0.5));
 		line-height: 1;
 	}
-	.projects {
+	.card-list {
 		grid-column: 2 / -2;
 		grid-row: 3 / span var(--rows-m);
 		list-style: none;
@@ -695,14 +678,14 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		grid-template-columns: subgrid;
 		grid-auto-rows: var(--cell);
 	}
-	.project {
+	.card {
 		grid-column: 1 / -1;
-		grid-row: span 5;
+		grid-row: span 6;
 		margin: 1px 0 0 1px;
 		background: var(--surface-raised);
 		position: relative;
 	}
-	.project a {
+	.card a {
 		position: absolute;
 		inset: 0;
 		display: flex;
@@ -713,42 +696,42 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.project-name {
+	.card-title {
 		font-size: max(1.25rem, calc(var(--cell) * 0.45));
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		line-height: 1.15;
 	}
-	.project-summary {
+	.card-text {
 		color: var(--ink-muted);
 		font-size: 0.9375rem;
 		line-height: 1.5;
 		text-wrap: pretty;
 	}
-	.project-meta {
+	.card-meta {
 		margin-top: auto;
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		color: var(--ink-muted);
 	}
-	.project-arrow {
+	.card-arrow {
 		position: absolute;
 		top: calc(var(--cell) * 0.4);
 		right: calc(var(--cell) * 0.4);
 		transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
 	}
-	.project a:hover {
+	.card a:hover {
 		background: var(--pixel);
 		color: var(--on-pixel);
 	}
-	.project a:hover .project-summary,
-	.project a:hover .project-meta {
+	.card a:hover .card-text,
+	.card a:hover .card-meta {
 		color: var(--on-pixel);
 	}
-	.project a:hover .project-arrow {
+	.card a:hover .card-arrow {
 		translate: 3px -3px;
 	}
-	.project a:focus-visible {
+	.card a:focus-visible {
 		outline: 2px solid var(--pixel);
 		outline-offset: -4px;
 	}
@@ -807,50 +790,9 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		font-size: max(1.25rem, calc(var(--cell) * 0.5));
 		line-height: 1;
 	}
-	.posts {
-		grid-column: 2 / -2;
-		grid-row: 3 / span var(--n);
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		grid-auto-rows: var(--cell);
-	}
-	.posts a {
-		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-4);
-		color: var(--ink);
-		text-decoration: none;
-	}
-	.posts a:hover {
-		color: var(--link);
-	}
-	.post-title {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.posts time {
-		flex: none;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		color: var(--ink-muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.empty {
-		grid-column: 2 / -2;
-		grid-row: 3;
-		align-self: center;
-		margin: 0;
-		color: var(--ink-muted);
-	}
 	.more {
 		grid-column: 2 / -2;
-		grid-row: 4;
+		grid-row: var(--after-m);
 		align-self: center;
 		justify-self: start;
 		display: inline-flex;
@@ -860,17 +802,25 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.writing:has(.posts) .more {
-		grid-row: var(--more);
-	}
 	.more:hover {
 		color: var(--link);
 	}
+	.writing::after {
+		content: '';
+		grid-column: 1;
+		grid-row: var(--end-m);
+	}
+	.card-news {
+		background: transparent;
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	.card-empty {
+		display: flex;
+		align-items: center;
+		padding: calc(var(--cell) * 0.4);
+	}
 
 	/* ---- Close ---- */
-	.close {
-		margin-top: var(--cell);
-	}
 	.close h2 {
 		grid-column: 2 / -2;
 		grid-row: 1 / span 2;
@@ -983,10 +933,10 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		.hero::after {
 			grid-row: 21;
 		}
-		.projects {
+		.card-list {
 			grid-row: 3 / span var(--rows-t);
 		}
-		.project {
+		.card {
 			grid-column: span 10;
 			grid-row: span 4;
 		}
@@ -996,16 +946,56 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		.work::after {
 			grid-row: var(--end-t);
 		}
+		.stance::before {
+			content: '';
+			grid-column: 2 / -2;
+			grid-row: 1 / span 7;
+			margin: 1px 0 0 1px;
+			background: var(--surface-raised);
+		}
 		.lead {
-			grid-column: 2 / span 18;
-			grid-row: 1 / span 2;
+			grid-column: 3 / span 18;
+			grid-row: 2 / span 2;
 		}
 		.rest {
-			grid-column: 8 / span 12;
-			grid-row: 3 / span 3;
+			grid-column: 9 / span 12;
+			grid-row: 4 / span 3;
 		}
 		.stance::after {
-			grid-row: 7;
+			grid-row: 8;
+		}
+		.ledger {
+			grid-row: 3 / span var(--rows-t);
+		}
+		.entry {
+			grid-row: span 3;
+			display: grid;
+			grid-template-columns: subgrid;
+			align-items: center;
+			padding-inline: 0;
+		}
+		.when {
+			grid-column: 1 / span 4;
+			padding-left: calc(var(--cell) * 0.4);
+		}
+		.role {
+			grid-column: 5 / span 7;
+		}
+		.what {
+			grid-column: 12 / -1;
+			padding-right: calc(var(--cell) * 0.4);
+		}
+		.degree {
+			grid-row: var(--deg-t) / span 2;
+		}
+		.trajectory::after {
+			grid-row: var(--end-t);
+		}
+		.more {
+			grid-row: var(--after-t);
+		}
+		.writing::after {
+			grid-row: var(--end-t);
 		}
 		.close-note,
 		.close-mail {
@@ -1028,27 +1018,27 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 	@media (min-width: 1200px) {
 		.who {
 			grid-column: 2 / span 7;
-			grid-row: 5 / span 2;
+			grid-row: 6 / span 2;
 		}
 		.bio {
 			grid-column: 2 / span 7;
-			grid-row: 7 / span 4;
+			grid-row: 8 / span 4;
 		}
 		.contact {
 			grid-column: 2 / span 6;
-			grid-row: 11;
+			grid-row: 13;
 		}
 		.linkedin {
 			grid-column: 8;
-			grid-row: 11;
+			grid-row: 13;
 		}
 		.github {
 			grid-column: 9;
-			grid-row: 11;
+			grid-row: 13;
 		}
 		.areas {
 			grid-column: 12 / span 12;
-			grid-row: 5 / span 4;
+			grid-row: 6 / span 4;
 		}
 		.area-0 {
 			grid-column: 1 / span 6;
@@ -1068,48 +1058,38 @@ const trajRows = `--axis-d:${3 + tracks.length * 2};--end-d:${4 + tracks.length 
 		}
 		.notes {
 			grid-column: 12 / span 12;
-			grid-row: 9;
+			grid-row: 10;
 		}
-		.project {
+		.card {
 			grid-column: span 11;
 		}
-		.track {
-			display: contents;
+		.ledger {
+			grid-row: 3 / span var(--rows-d);
 		}
-		.bar {
-			grid-column: var(--bc) / span var(--bs);
-			grid-row: var(--row);
-			width: auto;
-			height: auto;
-			margin: 1px 0 0 1px;
+		.entry {
+			grid-row: span 2;
 		}
-		.label {
-			grid-column: var(--lc);
-			grid-row: var(--row) / span 2;
-			text-align: var(--la);
-			padding-top: 0;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			min-height: var(--cell);
+		.role {
+			grid-column: 5 / span 8;
 		}
-		.axis span {
-			display: block;
-			grid-column: var(--yc) / span 4;
-			grid-row: var(--axis-d);
+		.what {
+			grid-column: 13 / -1;
+		}
+		.degree {
+			grid-row: var(--deg-d) / span 2;
 		}
 		.trajectory::after {
 			grid-row: var(--end-d);
 		}
 		.hero::after {
-			grid-row: 12;
+			grid-row: 14;
 		}
-		.stance::after {
-			grid-row: 5;
+		.lead {
+			grid-column: 3 / span 18;
 		}
 		.rest {
-			grid-column: 12 / span 10;
-			grid-row: 3 / span 3;
+			grid-column: 13 / span 10;
+			grid-row: 4 / span 3;
 		}
 	}
 </style>
