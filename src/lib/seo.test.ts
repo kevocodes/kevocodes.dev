@@ -122,3 +122,11 @@ test('talkTwin: frontmatter with kind, event and recording, then the abstract', 
 		'---\ntitle: "T"\ndescription: "S"\ndate: 2027-02-14\ncanonical: https://kevocodes.dev/es/talks/t\nlanguage: es\nkind: talk\n---\n\n# T\n\n- Event: Conf\n- Place: San Salvador\n- Recording: https://www.youtube.com/watch?v=aqz-KE-bpKQ\n\nAbstract.\n',
 	);
 });
+
+test('person: the real name leads, kevocodes is the alias', () => {
+	const p = person('bio');
+	assert.equal(p.name, 'Kevin Escobar');
+	assert.equal(p.alternateName, 'kevocodes');
+	assert.equal(p.jobTitle, 'Software Engineer');
+	assert.equal(p['@id'], PERSON_ID);
+});

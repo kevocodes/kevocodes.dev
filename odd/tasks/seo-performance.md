@@ -25,7 +25,7 @@ Findings: no compression on any response (home HTML 27.8 KB raw); 6 font files p
 
 - [x] T1 S2,S4,S5 Sitemap without /preview; preload only Sora 400/700 latin; copy button name. Route: inline.
 - [x] T2 S3 llms.txt / llms-full.txt rework; Markdown twins for talks and videos. Route: inline.
-- [ ] T3 S2 Home title/description and Person identity. Needs the user's decision on using the real name. Route: inline.
+- [x] T3 S2 Home title/description and Person identity (Kevin Escobar, alias kevocodes). Route: inline. RED: person test failed on name 'kevocodes'; GREEN: 40/40.
 - [ ] T4 S4 Compression (Traefik `compress` middleware on the Dokploy app). Needs the user's OK for a server config change. Route: inline.
 - [ ] T5 S1-S5 Re-measure, deploy, compare with the baseline. Route: inline.
 
@@ -34,3 +34,4 @@ Findings: no compression on any response (home HTML 27.8 KB raw); 6 font files p
 - L1 (2026-12-04) User: "ahora la parte de SEO, SEO de agentes, optimizacion y rendimiento, centremonos en eso"
 - L2 Audit done (baseline above). Correction: a HEAD request showed `max-age=0` on assets; a real GET shows immutable caching, so caching needs no change.
 - L3 T1+T2 done: sitemap filter, 2 font preloads (was 6), copy button aria-label; llms.txt with about, talks and CV links; llms-full with about + talks + posts; talk .md twins with rel=alternate. Tests: RED (missing talkTwin export) then GREEN 39 pass.
+- L4 2026-12-04 user, on applying the real name to the home title, description and Person JSON-LD: "dale". Title 63/67 chars, description 126/143 chars; WebSite name stays kevocodes.

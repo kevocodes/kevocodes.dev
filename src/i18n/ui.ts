@@ -5,6 +5,8 @@ export const defaultLang: Lang = 'en';
 export const ui = {
 	en: {
 		'site.description': 'Software engineer · Full stack & AI',
+		'home.meta.title': 'Kevin Escobar (kevocodes) · Software engineer, full stack & AI',
+		'home.meta.description': 'Kevin Escobar (kevocodes): software engineer building products end to end, from frontend and backend to infrastructure and AI.',
 		'nav.home': 'Home',
 		'nav.blog': 'Blog',
 		'nav.contact': 'Contact',
@@ -154,6 +156,8 @@ export const ui = {
 	},
 	es: {
 		'site.description': 'Software engineer · Full stack e IA',
+		'home.meta.title': 'Kevin Escobar (kevocodes) · Ingeniero de software, full stack e IA',
+		'home.meta.description': 'Kevin Escobar (kevocodes): ingeniero de software que construye productos de punta a punta, del frontend y backend a la infraestructura y la IA.',
 		'nav.home': 'Inicio',
 		'nav.blog': 'Blog',
 		'nav.contact': 'Contacto',

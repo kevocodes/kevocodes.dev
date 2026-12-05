@@ -9,7 +9,9 @@ type Node = Record<string, unknown>;
 export const person = (bio: string): Node => ({
 	'@type': 'Person',
 	'@id': PERSON_ID,
-	name: 'kevocodes',
+	name: 'Kevin Escobar',
+	alternateName: 'kevocodes',
+	jobTitle: 'Software Engineer',
 	url: SITE,
 	description: bio,
 	sameAs: ['https://github.com/kevocodes', 'https://linkedin.com/in/kevocodes'],

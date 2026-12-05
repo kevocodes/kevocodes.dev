@@ -4,6 +4,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { t } from '../i18n/ui';
 ---
 
-<BaseLayout bleed title="kevocodes" description={t('en', 'site.description')}>
+<BaseLayout bleed title={t('en', 'home.meta.title')} description={t('en', 'home.meta.description')}>
 	<HomePage lang="en" />
 </BaseLayout>
