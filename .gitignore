@@ -32,3 +32,4 @@ pnpm-debug.log*
 
 # dev-only sample posts (scripts/samples.mjs)
 src/content/blog/*/sample-*.mdx
+src/content/talks/sample-*.mdx
