@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TalksPage from '../../components/TalksPage.astro';
+import { sampleTalks } from '../../lib/samples';
+
+export const prerender = false;
+
+// Dev-only: the talks page with N sample talks. /preview/talks?talks=8&lang=es
+if (import.meta.env.PROD) return new Response(null, { status: 404 });
+const lang = Astro.url.searchParams.get('lang') === 'es' ? 'es' : 'en';
+const n = Number(Astro.url.searchParams.get('talks') ?? 8);
+---
+
+<BaseLayout noindex title="Preview · talks" description="Preview of the talks page with sample talks.">
+	<TalksPage lang={lang} sampleTalks={sampleTalks(n)} />
+</BaseLayout>

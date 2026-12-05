@@ -1,9 +1,9 @@
 ---
-import { talks } from '../data/talks';
+import { talks, type Talk } from '../data/talks';
 import { t, type Lang } from '../i18n/ui';
 
-const { lang } = Astro.props as { lang: Lang };
-const sorted = [...talks].sort((a, b) => b.date.localeCompare(a.date));
+const { lang, sampleTalks } = Astro.props as { lang: Lang; sampleTalks?: Talk[] };
+const sorted = [...(sampleTalks ?? talks)].sort((a, b) => b.date.localeCompare(a.date));
 const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' });
 const email = 'kevocodes@outlook.com';
 ---
