@@ -228,17 +228,13 @@ body {
 	margin-left: var(--off);
 }
 
-/* Reading pages: a solid column snapped to the lattice. */
+/* Reading pages: a column snapped to the lattice, open so the grid shows through like on the home. */
 main.reading {
 	--rw: min(calc((var(--cols) - 2) * var(--cell)), round(down, 72rem, var(--cell)));
 	width: var(--rw);
 	max-width: none;
 	margin-left: calc(var(--off) + round(down, calc((var(--cols) * var(--cell) - var(--rw)) / 2), var(--cell)));
 	margin-right: 0;
-	background: var(--surface);
-	box-shadow:
-		-1px 0 0 var(--lattice),
-		1px 0 0 var(--lattice);
 	padding: var(--cell) var(--cell) var(--cell);
 }
 
