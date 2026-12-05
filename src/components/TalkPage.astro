@@ -1,0 +1,158 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Slide from './Slide.astro';
+import VideoEmbed from './VideoEmbed.astro';
+import { postHref } from '../lib/blog';
+import { recordingOf, timeline } from '../lib/talks';
+import { localizePath, t, type Lang } from '../i18n/ui';
+
+const { lang, entry } = Astro.props as { lang: Lang; entry: CollectionEntry<'talks'> };
+const d = entry.data;
+const { Content } = await render(entry);
+const recording = recordingOf(d);
+const upcoming = timeline([entry], new Date(), true).upcoming.length > 0;
+const isTalk = d.kind === 'talk';
+const dateLong = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(d.date);
+const badge = !isTalk ? null : upcoming ? 'talks.badge.upcoming' : recording ? 'talks.badge.recorded' : 'talks.badge.unrecorded';
+const resources = [
+	d.slidesUrl && { href: d.slidesUrl, label: t(lang, 'talks.slides') },
+	d.repoUrl && { href: d.repoUrl, label: t(lang, 'talks.code') },
+	d.eventUrl && { href: d.eventUrl, label: t(lang, 'talks.event') },
+	d.post && { href: postHref(lang, d.post), label: t(lang, 'talks.post') },
+].filter(Boolean) as { href: string; label: string }[];
+const host = recording?.type === 'link' ? new URL(recording.url).hostname.replace(/^www\./, '') : '';
+---
+
+<BaseLayout title={`${d.title} · kevocodes`} description={d.summary}>
+	<header class="page-head long">
+		<p class="kicker">
+			<span class="kind">{t(lang, isTalk ? 'talks.kind.talk' : 'talks.kind.video')}</span>
+			{badge && <span class:list={['badge', { soon: upcoming }]}>{t(lang, badge)}</span>}
+		</p>
+		<h1 lang={d.lang}>{d.title}<span class="sq" aria-hidden="true"></span></h1>
+		<p class="data">
+			<time datetime={d.date.toISOString().slice(0, 10)}>{dateLong}</time>
+			{d.event && <span>{d.event}</span>}
+			{d.place && <span>{d.place}</span>}
+			{d.duration && <span>{d.duration}</span>}
+			<span>{t(lang, d.lang === 'es' ? 'talks.in.es' : 'talks.in.en')}</span>
+		</p>
+	</header>
+
+	<div class="media">
+		{recording?.type === 'youtube' && <VideoEmbed id={recording.id} title={d.title} lang={lang} />}
+		{
+			recording?.type === 'link' && (
+				<Slide label="video">
+					<span lang={d.lang}>{d.title}</span>
+					<ul class="chips">
+						<li><a class="chip" href={recording.url}>{t(lang, 'talks.watch').replace('{host}', host)}</a></li>
+					</ul>
+				</Slide>
+			)
+		}
+		{
+			!recording && upcoming && (
+				<Slide label={t(lang, 'talks.soon.label')}>
+					{dateLong}
+					<small>{t(lang, 'talks.soon.body')}</small>
+					{d.eventUrl && (
+						<ul class="chips">
+							<li><a class="chip" href={d.eventUrl}>{t(lang, 'talks.event')}</a></li>
+						</ul>
+					)}
+				</Slide>
+			)
+		}
+		{
+			!recording && !upcoming && (
+				<Slide label={t(lang, 'talks.norec.label')}>
+					{t(lang, 'talks.norec.body')}
+					{d.slidesUrl && <small>{t(lang, 'talks.norec.slides')}</small>}
+					{d.slidesUrl && (
+						<ul class="chips">
+							<li><a class="chip" href={d.slidesUrl}>{t(lang, 'talks.slides')}</a></li>
+						</ul>
+					)}
+				</Slide>
+			)
+		}
+	</div>
+
+	<section class="about" aria-labelledby="about-title">
+		<h2 id="about-title" data-rv>{t(lang, isTalk ? 'talks.about.talk' : 'talks.about.video')}</h2>
+		<p class="summary" lang={d.lang} data-rv>{d.summary}</p>
+		<div class="body" lang={d.lang} data-rv>
+			<Content />
+		</div>
+	</section>
+
+	{
+		resources.length > 0 && (
+			<section class="resources" aria-labelledby="res-title">
+				<h2 id="res-title" data-rv>{t(lang, 'talks.resources')}</h2>
+				<ul class="chips" data-rv>
+					{resources.map((r) => (
+						<li><a class="chip" href={r.href}>{r.label}</a></li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+
+	<a class="block-link" href={localizePath('/talks', lang)} data-route-end>
+		{t(lang, 'talks.back')}
+		<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+	</a>
+</BaseLayout>
+
+<style>
+	.kicker {
+		display: flex;
+		gap: var(--space-3);
+		margin: 0 0 var(--space-2);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+	}
+	.kind {
+		color: var(--link);
+	}
+	.badge {
+		color: var(--ink-muted);
+	}
+	.badge::before {
+		content: '· ' / '';
+	}
+	.badge.soon {
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.media {
+		max-width: none;
+		margin-top: calc(var(--cell) * 0.5);
+	}
+	.about,
+	.resources {
+		margin-top: calc(var(--cell) * 1.5);
+	}
+	h2 {
+		margin: 0 0 var(--space-3);
+		font-size: clamp(1.5rem, calc(var(--cell) * 0.6), 2.25rem);
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+	}
+	.summary {
+		font-size: 1.125rem;
+	}
+	.body :global(p),
+	.body :global(ul),
+	.body :global(ol) {
+		max-width: var(--measure);
+	}
+	.block-link {
+		margin-top: calc(var(--cell) * 2);
+	}
+</style>

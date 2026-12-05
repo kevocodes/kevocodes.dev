@@ -1,0 +1,120 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+// A YouTube player that loads nothing from YouTube until the visitor presses play.
+// Without JavaScript the facade is a plain link to the video.
+interface Props {
+	id: string;
+	title: string;
+	lang: Lang;
+}
+const { id, title, lang } = Astro.props;
+---
+
+<div class="video" data-rv>
+	<a class="facade" href={`https://www.youtube.com/watch?v=${id}`} data-yt={id} data-title={title} aria-label={t(lang, 'talks.play').replace('{title}', title)}>
+		<span class="note">{t(lang, 'talks.youtube')}</span>
+		<span class="name" aria-hidden="true">{title}</span>
+		<span class="play" aria-hidden="true">
+			<svg viewBox="0 0 24 24" width="28" height="28"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
+		</span>
+	</a>
+</div>
+
+<script>
+	for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-yt]')) {
+		a.addEventListener('click', (e) => {
+			e.preventDefault();
+			const frame = document.createElement('iframe');
+			frame.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0`;
+			frame.title = a.dataset.title ?? '';
+			frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+			frame.allowFullscreen = true;
+			a.replaceWith(frame);
+			frame.focus();
+		});
+	}
+</script>
+
+<style>
+	/* Always a dark screen, in both themes. Same width as the slide on wider screens. */
+	.video {
+		--screen: #111111;
+		--screen-ink: #f6f6f3;
+		--play: max(56px, calc(var(--cell) * 1.5));
+		position: relative;
+		max-width: none;
+		aspect-ratio: 16 / 9;
+		background: var(--screen);
+	}
+	@media (min-width: 700px) {
+		.video {
+			width: calc(var(--cell) * 12);
+		}
+	}
+	.video :global(iframe),
+	.facade {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+	/* The facade: a dark slide on the lattice with the title and a pixel play button. */
+	.facade {
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		padding: calc(var(--cell) * 0.6);
+		color: var(--screen-ink);
+		text-decoration: none;
+		background-image:
+			linear-gradient(to right, color-mix(in srgb, var(--screen-ink) 10%, transparent) 1px, transparent 1px),
+			linear-gradient(to bottom, color-mix(in srgb, var(--screen-ink) 10%, transparent) 1px, transparent 1px);
+		background-size: var(--cell) var(--cell);
+	}
+	.note {
+		position: absolute;
+		top: calc(var(--cell) * 0.4);
+		left: calc(var(--cell) * 0.6);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		opacity: 0.7;
+	}
+	/* The play cell sits in the corner, like the slide's pixel; the title keeps clear of it. */
+	.name {
+		max-width: min(22ch, 100% - var(--play) - var(--space-4));
+		font-size: clamp(1.25rem, calc(var(--cell) * 0.55), 2.25rem);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	.play {
+		position: absolute;
+		right: calc(var(--cell) * 0.6);
+		bottom: calc(var(--cell) * 0.6);
+		display: grid;
+		place-items: center;
+		width: var(--play);
+		height: var(--play);
+		color: var(--on-pixel);
+		background: var(--pixel);
+	}
+	.facade:hover .play,
+	.facade:focus-visible .play {
+		color: var(--screen);
+		background: var(--screen-ink);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.play {
+			transition:
+				background var(--dur-2) var(--ease-out),
+				color var(--dur-2) var(--ease-out),
+				scale var(--dur-2) var(--ease-out);
+		}
+		.facade:hover .play {
+			scale: 1.08;
+		}
+	}
+</style>

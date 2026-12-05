@@ -1,0 +1,12 @@
+---
+import TalkPage from '../../components/TalkPage.astro';
+import { getTalks } from '../../lib/talks-entries';
+
+// Rendered per request: "upcoming" depends on today's date.
+export const prerender = false;
+
+const entry = (await getTalks()).find((e) => e.id === Astro.params.slug);
+if (!entry) return Astro.rewrite('/404');
+---
+
+<TalkPage lang="en" entry={entry} />

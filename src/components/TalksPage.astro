@@ -1,55 +1,129 @@
 ---
-import { talks, type Talk } from '../data/talks';
+import Slide from './Slide.astro';
+import { byYear, getTimeline, recordingOf, talkHref } from '../lib/talks-entries';
 import { t, type Lang } from '../i18n/ui';
 
-const { lang, sampleTalks } = Astro.props as { lang: Lang; sampleTalks?: Talk[] };
-const sorted = [...(sampleTalks ?? talks)].sort((a, b) => b.date.localeCompare(a.date));
-const fmt = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const { lang } = Astro.props as { lang: Lang };
+const { upcoming, past } = await getTimeline();
+const kinds = new Set([...upcoming, ...past].map((e) => e.data.kind));
+const fmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmtSoon = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const email = 'kevocodes@outlook.com';
+const groups: { title: string; soon: boolean; items: typeof past }[] = [
+	...(upcoming.length ? [{ title: t(lang, 'talks.upcoming'), soon: true, items: upcoming }] : []),
+	...byYear(past).map(([year, items]) => ({ title: String(year), soon: false, items })),
+];
 ---
 
 <header class="page-head">
 	<h1>{t(lang, 'talks.title')}<span class="sq" aria-hidden="true"></span></h1>
 	<p class="lede">{t(lang, 'talks.description')}</p>
 </header>
+
 {
-	sorted.length ? (
-		<ul class="talks">
-			{sorted.map((talk) => (
-				<li data-rv>
-					<time class="data" datetime={talk.date}>{fmt.format(new Date(talk.date))}</time>
-					<div>
-						<h2>{talk.title}</h2>
-						<p class="data">{talk.event}</p>
-						{(talk.slidesUrl || talk.videoUrl) && (
-							<ul class="chips">
-								{talk.slidesUrl && <li><a class="chip" href={talk.slidesUrl}>{t(lang, 'talks.slides')}</a></li>}
-								{talk.videoUrl && <li><a class="chip" href={talk.videoUrl}>{t(lang, 'talks.video')}</a></li>}
-							</ul>
-						)}
-					</div>
-				</li>
+	kinds.size > 1 && (
+		<div class="filter chips" role="group" aria-label={t(lang, 'talks.filter.label')} data-filter hidden>
+			{(['all', 'talk', 'video'] as const).map((k) => (
+				<button type="button" class="chip" data-show={k} aria-pressed={k === 'all' ? 'true' : 'false'}>
+					{t(lang, `talks.filter.${k}`)}
+				</button>
 			))}
-		</ul>
+		</div>
+	)
+}
+
+{
+	groups.length ? (
+		groups.map((g) => (
+			<section class:list={['group', { soon: g.soon }]} data-group>
+				<h2 class="group-title" data-rv>{g.title}</h2>
+				<ul class="talks">
+					{g.items.map((e) => {
+						const d = e.data;
+						const rec = recordingOf(d);
+						const badge = d.kind !== 'talk' ? null : g.soon ? null : rec ? 'talks.badge.recorded' : 'talks.badge.unrecorded';
+						return (
+							<li data-rv data-kind={d.kind}>
+								<a class="row" href={talkHref(lang, e.id)}>
+									<time class="when" datetime={d.date.toISOString().slice(0, 10)}>{(g.soon ? fmtSoon : fmt).format(d.date)}</time>
+									<span class="what">
+										<span class="tags">
+											<span class="kind">{t(lang, d.kind === 'talk' ? 'talks.kind.talk' : 'talks.kind.video')}</span>
+											{badge && <span>{t(lang, badge)}</span>}
+											<span>{d.lang.toUpperCase()}</span>
+										</span>
+										<span class="name" lang={d.lang}>{d.title}</span>
+										<span class="meta">{[d.event, d.place, d.duration].filter(Boolean).join(' · ')}</span>
+									</span>
+									<svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</section>
+		))
 	) : (
-		<figure class="slide" data-rv>
-			<span class="slide-label" aria-hidden="true">{t(lang, 'talks.slide')}</span>
-			<figcaption>{t(lang, 'talks.empty')}</figcaption>
-			<span class="slide-sq" aria-hidden="true" />
-		</figure>
+		<Slide label={t(lang, 'talks.slide')}>{t(lang, 'talks.empty')}</Slide>
 	)
 }
 
 <section class="invite" aria-labelledby="invite-title">
 	<h2 id="invite-title" data-rv>{t(lang, 'talks.invite.title')}</h2>
 	<p data-rv style="--k:1">{t(lang, 'talks.invite.body')}</p>
-	<a class="mail" href={`mailto:${email}`} data-route-end data-umami-event="contact-email" data-umami-event-from="talks">
+	<a class="block-link" href={`mailto:${email}`} data-route-end data-umami-event="contact-email" data-umami-event-from="talks">
 		{email}
 		<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 	</a>
 </section>
 
+<script>
+	// Filter by kind; groups left empty hide. Without JavaScript everything shows.
+	const filter = document.querySelector<HTMLElement>('[data-filter]');
+	if (filter) {
+		filter.hidden = false;
+		const buttons = [...filter.querySelectorAll<HTMLButtonElement>('button')];
+		for (const b of buttons) {
+			b.addEventListener('click', () => {
+				const show = b.dataset.show;
+				for (const x of buttons) x.setAttribute('aria-pressed', String(x === b));
+				for (const li of document.querySelectorAll<HTMLElement>('li[data-kind]')) li.hidden = show !== 'all' && li.dataset.kind !== show;
+				for (const g of document.querySelectorAll<HTMLElement>('[data-group]')) g.hidden = !g.querySelector('li[data-kind]:not([hidden])');
+				dispatchEvent(new Event('resize'));
+			});
+		}
+	}
+</script>
+
 <style>
+	.filter {
+		margin-bottom: calc(var(--cell) * 0.5);
+	}
+	.filter .chip {
+		font: inherit;
+		cursor: pointer;
+	}
+	.filter .chip[aria-pressed='true'] {
+		color: var(--on-pixel);
+		background: var(--pixel);
+		border-color: var(--pixel);
+	}
+	.group {
+		max-width: none;
+	}
+	.group + .group {
+		margin-top: calc(var(--cell) * 1);
+	}
+	.group-title {
+		margin: 0 0 var(--space-3);
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 400;
+		color: var(--ink-muted);
+	}
+	.group.soon .group-title {
+		color: var(--link);
+	}
 	.talks {
 		list-style: none;
 		margin: 0;
@@ -58,88 +132,79 @@ const email = 'kevocodes@outlook.com';
 		border-top: 1px solid var(--line);
 	}
 	.talks > li {
-		display: grid;
-		gap: var(--space-2) var(--space-6);
-		padding-block: calc(var(--cell) * 0.4);
 		border-bottom: 1px solid var(--line);
 	}
+	.row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--space-2) var(--space-6);
+		align-items: center;
+		padding-block: calc(var(--cell) * 0.4);
+		color: inherit;
+		text-decoration: none;
+	}
+	.when {
+		grid-column: 1 / -1;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		color: var(--ink-muted);
+	}
 	@media (min-width: 40rem) {
-		.talks > li {
-			grid-template-columns: calc(var(--cell) * 4) minmax(0, 1fr);
+		.row {
+			grid-template-columns: calc(var(--cell) * 3) minmax(0, 1fr) auto;
+		}
+		.when {
+			grid-column: auto;
+			align-self: start;
+			padding-top: 0.15em;
 		}
 	}
-	.talks h2 {
-		margin: 0 0 var(--space-1);
+	.what {
+		display: grid;
+		gap: var(--space-1);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	.kind {
+		color: var(--link);
+	}
+	.name {
 		font-size: clamp(1.25rem, calc(var(--cell) * 0.45), 1.75rem);
 		font-weight: 700;
 		line-height: 1.2;
 		letter-spacing: -0.02em;
 	}
-	.talks .chips {
-		margin-top: var(--space-3);
-	}
-
-	/* Nothing yet: a blank title slide, 16:9, its corner pixel waiting. */
-	.slide {
-		position: relative;
-		max-width: none;
-		aspect-ratio: 16 / 9;
-		margin: 0;
-		display: flex;
-		align-items: center;
-		padding: calc(var(--cell) * 0.6);
-		background: var(--surface-raised);
-		box-shadow: inset 0 0 0 1px var(--line);
-	}
-	@media (max-width: 699px) {
-		.slide {
-			aspect-ratio: 4 / 3;
-		}
-	}
-	/* Wider screens: a slide of 12 by 7 cells, close to 16:9 and snapped to the lattice. */
-	@media (min-width: 700px) {
-		.slide {
-			aspect-ratio: auto;
-			width: calc(var(--cell) * 12);
-			height: calc(var(--cell) * 7);
-		}
-	}
-	.slide-label {
-		position: absolute;
-		top: calc(var(--cell) * 0.4);
-		left: calc(var(--cell) * 0.6);
+	.meta {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 0.8125rem;
 		color: var(--ink-muted);
 	}
-	.slide figcaption {
-		max-width: 22ch;
-		font-size: clamp(1.375rem, calc(var(--cell) * 0.6), 2.5rem);
-		font-weight: 700;
-		line-height: 1.15;
-		letter-spacing: -0.03em;
-		text-wrap: balance;
+	.meta:empty {
+		display: none;
 	}
-	.slide-sq {
-		position: absolute;
-		right: calc(var(--cell) * 0.6);
-		bottom: calc(var(--cell) * 0.6);
-		width: calc(var(--cell) * 0.5);
-		height: calc(var(--cell) * 0.5);
-		background: var(--pixel);
+	.arrow {
+		color: var(--ink-muted);
+	}
+	.row:hover .name {
+		color: var(--link);
+	}
+	.row:hover .arrow {
+		color: var(--pixel);
+		translate: 4px 0;
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.slide-sq {
-			animation: pulse 2.4s var(--ease-in-out) infinite;
+		.arrow {
+			transition:
+				translate var(--dur-2) var(--ease-out),
+				color var(--dur-2) var(--ease-out);
 		}
 	}
-	@keyframes pulse {
-		50% {
-			scale: 0.6;
-		}
-	}
-
-	/* The invitation ends in the blue mail block, which fills when the route arrives. */
 	.invite {
 		max-width: none;
 		margin-top: calc(var(--cell) * 2);
@@ -154,37 +219,5 @@ const email = 'kevocodes@outlook.com';
 	.invite p {
 		max-width: var(--measure);
 		color: var(--ink-muted);
-	}
-	.mail {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		min-height: calc(var(--cell) * 2);
-		margin-top: calc(var(--cell) * 0.5);
-		padding-inline: calc(var(--cell) * 0.4);
-		background: linear-gradient(var(--pixel), var(--pixel)) no-repeat left / 100% 100%;
-		color: var(--on-pixel);
-		font-family: var(--font-mono);
-		font-size: clamp(0.875rem, calc(var(--cell) * 0.36), 1.375rem);
-		text-decoration: none;
-	}
-	.mail:hover {
-		background-color: var(--ink);
-		background-size: 0% 100%;
-		color: var(--surface);
-	}
-	:global(.route-on) .mail:not(.arrived, :hover) {
-		background-size: 0% 100%;
-		color: var(--ink);
-		box-shadow: inset 0 0 0 1px var(--line);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.mail {
-			transition:
-				background-size var(--dur-3) var(--ease-out),
-				background-color var(--dur-2) var(--ease-out),
-				color var(--dur-3) var(--ease-out),
-				box-shadow var(--dur-3) var(--ease-out);
-		}
 	}
 </style>

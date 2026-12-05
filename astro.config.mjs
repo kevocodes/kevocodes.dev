@@ -3,12 +3,19 @@ import mdx from '@astrojs/mdx';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, envField, fontProviders } from 'astro/config';
+import { readdirSync, readFileSync } from 'node:fs';
+
+// Talk pages render per request, so the sitemap cannot see them: list the published ones here.
+const talkDir = 'src/content/talks';
+const talkPages = readdirSync(talkDir)
+	.filter((f) => f.endsWith('.mdx') && !/^draft:\s*true/m.test(readFileSync(`${talkDir}/${f}`, 'utf8')))
+	.flatMap((f) => ['', '/es'].map((p) => `https://kevocodes.dev${p}/talks/${f.slice(0, -4)}`));
 
 export default defineConfig({
 	// The home is the about page now; keep old links working.
 	redirects: { '/about': '/', '/es/about': '/es' },
 	site: 'https://kevocodes.dev',
-	// Static by default; only /api/subscribe and the newsletter pages opt out with `prerender = false`.
+	// Static by default; /api/subscribe, the newsletter, talks and 404 pages opt out with `prerender = false`.
 	adapter: node({ mode: 'standalone' }),
 	env: {
 		schema: {
@@ -57,6 +64,7 @@ export default defineConfig({
 		sitemap({
 			// The post-confirmation landing is not a page to rank.
 			filter: (page) => !page.includes('/newsletter/confirmed'),
+			customPages: talkPages,
 			i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
 		}),
 	],

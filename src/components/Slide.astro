@@ -1,0 +1,85 @@
+---
+// A blank title slide snapped to the lattice, with a mono label and a corner pixel.
+// Used for empty states and for talks without a recording.
+interface Props {
+	label: string;
+}
+const { label } = Astro.props;
+---
+
+<figure class="slide" data-rv>
+	<span class="slide-label" aria-hidden="true">{label}</span>
+	<figcaption><slot /></figcaption>
+	<span class="slide-sq" aria-hidden="true"></span>
+</figure>
+
+<style>
+	.slide {
+		position: relative;
+		max-width: none;
+		aspect-ratio: 4 / 3;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		padding: calc(var(--cell) * 0.6);
+		background: var(--surface-raised);
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	/* Wider screens: 12 by 7 cells, close to 16:9 and snapped to the lattice. */
+	@media (min-width: 700px) {
+		.slide {
+			aspect-ratio: auto;
+			width: calc(var(--cell) * 12);
+			height: calc(var(--cell) * 7);
+		}
+	}
+	.slide-label {
+		position: absolute;
+		top: calc(var(--cell) * 0.4);
+		left: calc(var(--cell) * 0.6);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+	figcaption {
+		max-width: 26ch;
+		font-size: clamp(1.375rem, calc(var(--cell) * 0.6), 2.5rem);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+	}
+	figcaption :global(small) {
+		display: block;
+		margin-top: var(--space-3);
+		font-size: 1rem;
+		font-weight: 400;
+		letter-spacing: 0;
+		color: var(--ink-muted);
+	}
+	figcaption :global(.chips) {
+		margin-top: var(--space-4);
+		font-size: 1rem;
+		font-weight: 400;
+		letter-spacing: 0;
+		line-height: 1.5;
+	}
+	.slide-sq {
+		position: absolute;
+		right: calc(var(--cell) * 0.6);
+		bottom: calc(var(--cell) * 0.6);
+		width: calc(var(--cell) * 0.5);
+		height: calc(var(--cell) * 0.5);
+		background: var(--pixel);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.slide-sq {
+			animation: pulse 2.4s var(--ease-in-out) infinite;
+		}
+	}
+	@keyframes pulse {
+		50% {
+			scale: 0.6;
+		}
+	}
+</style>
