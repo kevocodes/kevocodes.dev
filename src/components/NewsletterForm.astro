@@ -29,16 +29,21 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 	<form method="post" action="/api/subscribe" data-newsletter data-loading={t(lang, 'newsletter.loading')} data-messages={JSON.stringify(messages)}>
 		<label for={`${id}-email`}>{t(lang, 'newsletter.email')}</label>
 		<div class="row">
-			<input id={`${id}-email`} name="email" type="email" required autocomplete="email" inputmode="email" spellcheck="false" aria-describedby={`${id}-status`} aria-invalid={status === 'invalid' ? 'true' : undefined} />
-			<button type="submit" data-umami-event="newsletter-submit" data-umami-event-lang={lang}>{t(lang, 'newsletter.submit')}</button>
+			<input id={`${id}-email`} name="email" type="email" required autocomplete="email" inputmode="email" spellcheck="false" aria-describedby={`${id}-status`} aria-invalid={status === 'invalid' ? 'true' : undefined} placeholder={t(lang, 'newsletter.placeholder')} />
+			<button type="submit" data-umami-event="newsletter-submit" data-umami-event-lang={lang}>
+				<span class="visually-hidden" data-label>{t(lang, 'newsletter.submit')}</span>
+				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
+			</button>
 		</div>
 
 		{
 			variant === 'page' ? (
 				<fieldset>
 					<legend>{t(lang, 'newsletter.lang')}</legend>
-					<label class="radio"><input type="radio" name="lang" value="en" checked={lang === 'en'} /> English</label>
-					<label class="radio"><input type="radio" name="lang" value="es" checked={lang === 'es'} /> Español</label>
+					<div class="seg">
+						<label class="radio"><input type="radio" name="lang" value="en" checked={lang === 'en'} /> English</label>
+						<label class="radio"><input type="radio" name="lang" value="es" checked={lang === 'es'} /> Español</label>
+					</div>
 				</fieldset>
 			) : (
 				<input type="hidden" name="lang" value={lang} />
@@ -59,7 +64,8 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 		const out = form.querySelector<HTMLElement>('[data-status]')!;
 		const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
 		const button = form.querySelector<HTMLButtonElement>('button')!;
-		const label = button.textContent;
+		const labelEl = button.querySelector<HTMLElement>('[data-label]')!;
+		const label = labelEl.textContent;
 		const show = (status: string) => {
 			out.className = `status ${status}`;
 			out.textContent = messages[status] ?? messages.error;
@@ -69,7 +75,7 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 		form.addEventListener('submit', async (e) => {
 			e.preventDefault();
 			button.disabled = true;
-			button.textContent = form.dataset.loading ?? '';
+			labelEl.textContent = form.dataset.loading ?? '';
 			form.setAttribute('aria-busy', 'true');
 			try {
 				const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { accept: 'application/json' } });
@@ -80,7 +86,7 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 				show('error');
 			} finally {
 				button.disabled = false;
-				button.textContent = label;
+				labelEl.textContent = label;
 				form.removeAttribute('aria-busy');
 			}
 		});
@@ -88,13 +94,6 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 </script>
 
 <style>
-	.newsletter h2 {
-		margin: 0 0 var(--space-3);
-		font-size: 1.25rem;
-	}
-	.newsletter p {
-		max-width: var(--measure);
-	}
 	/* Both variants are a blue block, like the home's contact cell. Where a route runs,
 	   it waits as an outline and fills from the left when the route arrives. */
 	.newsletter {
@@ -107,142 +106,108 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 		margin-top: calc(var(--cell) * 2);
 	}
 	.newsletter h2 {
+		margin: 0 0 var(--space-4);
 		font-size: clamp(1.5rem, calc(var(--cell) * 0.6), 2.25rem);
 		font-weight: 700;
 		line-height: 1.1;
 		letter-spacing: -0.03em;
-		margin-bottom: var(--space-4);
+	}
+	.newsletter p {
+		max-width: var(--measure);
 	}
 	.newsletter a {
 		color: inherit;
 	}
-	.newsletter input[type='email'] {
-		border-color: transparent;
+	form {
+		max-width: 34rem;
+		margin-top: var(--space-6);
 	}
-	.newsletter button {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--surface);
-	}
-	.newsletter button:hover {
-		background: var(--surface-raised);
-		border-color: var(--surface-raised);
-		color: var(--ink);
-	}
-	.newsletter :focus-visible {
-		outline-color: var(--on-pixel);
-	}
-	.newsletter .status {
-		color: var(--ink);
-	}
-	:global(.route-on) .newsletter:not(.arrived) {
-		background-size: 0% 100%;
-		color: var(--ink);
-		box-shadow: inset 0 0 0 1px var(--line);
-	}
-	:global(.route-on) .newsletter:not(.arrived) a {
-		color: var(--link);
-	}
-	:global(.route-on) .newsletter:not(.arrived) input[type='email'] {
-		border-color: var(--ink-muted);
-	}
-	:global(.route-on) .newsletter:not(.arrived) button {
-		background: var(--pixel);
-		border-color: var(--pixel);
-		color: var(--on-pixel);
-	}
-	:global(.route-on) .newsletter:not(.arrived) button:hover {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--surface);
-	}
-	:global(.route-on) .newsletter:not(.arrived) :focus-visible {
-		outline-color: var(--pixel);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.newsletter {
-			transition:
-				background-size var(--dur-3) var(--ease-out),
-				color var(--dur-3) var(--ease-out),
-				box-shadow var(--dur-3) var(--ease-out);
-		}
-	}
-	.newsletter.page h2 {
-		margin-bottom: var(--space-4);
-	}
-	label {
+	/* Small mono captions, like the site's code comments. */
+	label:not(.radio),
+	legend {
 		display: block;
-		font-weight: 600;
+		padding: 0;
 		margin-bottom: var(--space-2);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		opacity: 0.85;
 	}
-	/* Input cell plus lit submit cell. */
+	label:not(.radio)::before,
+	legend::before {
+		content: '// ' / '';
+	}
+	/* One line: the address on an underline, ending in a square submit cell. */
 	.row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
+		display: flex;
+		border-bottom: 2px solid currentColor;
 	}
-	@media (min-width: 40rem) {
-		.row {
-			grid-template-columns: minmax(0, 1fr) auto;
-		}
+	.row:focus-within {
+		box-shadow: 0 2px 0 currentColor;
+	}
+	.row:has([aria-invalid='true']) {
+		border-bottom-style: dashed;
 	}
 	input[type='email'] {
+		flex: 1;
 		min-width: 0;
-		height: max(44px, var(--cell));
-		padding: 0 var(--space-4);
+		height: max(48px, var(--cell));
+		padding: 0;
 		font: inherit;
-		color: var(--ink);
-		background: var(--surface-raised);
-		border: 1px solid var(--ink-muted);
+		font-size: clamp(1.125rem, calc(var(--cell) * 0.42), 1.5rem);
+		color: inherit;
+		background: transparent;
+		border: 0;
 		border-radius: 0;
+		outline: none;
 	}
-	input[type='email'][aria-invalid='true'] {
-		border-width: 2px;
-		border-color: var(--ink);
+	input[type='email']::placeholder {
+		color: inherit;
+		opacity: 0.55;
 	}
 	button {
-		min-height: max(44px, var(--cell));
-		padding: var(--space-2) var(--space-6);
-		font: inherit;
-		font-weight: 600;
-		color: var(--on-pixel);
-		background: var(--pixel);
-		border: 1px solid var(--pixel);
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: max(48px, var(--cell));
+		height: max(48px, var(--cell));
+		padding: 0;
+		color: var(--pixel);
+		background: var(--on-pixel);
+		border: 0;
 		border-radius: 0;
 		cursor: pointer;
 	}
 	button:hover {
-		background: var(--ink);
-		border-color: var(--ink);
 		color: var(--surface);
+		background: var(--ink);
 	}
 	button:focus-visible {
-		outline-color: var(--ink);
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
 	}
 	button:disabled {
 		cursor: progress;
 		opacity: 0.7;
+	}
+	button:hover svg {
+		translate: 3px 0;
 	}
 	fieldset {
 		margin: var(--space-6) 0 0;
 		padding: 0;
 		border: 0;
 	}
-	legend {
-		padding: 0;
-		font-weight: 600;
-		margin-bottom: var(--space-2);
+	/* Language choice as a two-cell switch; the chosen cell is filled. */
+	.seg {
+		display: inline-flex;
+		border: 1px solid currentColor;
 	}
-	/* Language choice as two cells; the chosen one is lit. */
 	.radio {
 		position: relative;
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		margin: 0 var(--space-2) var(--space-2) 0;
 		padding: 0 var(--space-4);
-		font-weight: 400;
-		background: var(--surface-raised);
-		border: 1px solid var(--ink-muted);
 		cursor: pointer;
 	}
 	.radio input {
@@ -255,56 +220,48 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 		cursor: pointer;
 	}
 	.radio:hover {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--surface);
+		background: color-mix(in srgb, currentColor 15%, transparent);
 	}
 	.radio:has(input:checked) {
-		background: var(--pixel);
-		border-color: var(--pixel);
-		color: var(--on-pixel);
+		color: var(--pixel);
+		background: var(--on-pixel);
 		font-weight: 600;
 	}
 	.radio:has(input:focus-visible) {
-		outline: 2px solid var(--ink);
+		outline: 2px solid var(--on-pixel);
 		outline-offset: 2px;
 	}
-	/* On the lit block the language cells are outlines; the chosen one is dark. */
-	.newsletter .radio {
-		background: transparent;
-		border-color: color-mix(in srgb, var(--on-pixel) 55%, transparent);
-		color: inherit;
-	}
-	.newsletter .radio:hover {
-		background: var(--surface-raised);
-		border-color: var(--surface-raised);
+	/* Before the route arrives: ink on the page, blue accents. */
+	:global(.route-on) .newsletter:not(.arrived) {
+		background-size: 0% 100%;
 		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--line);
 	}
-	.newsletter .radio:has(input:checked) {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--surface);
+	:global(.route-on) .newsletter:not(.arrived) a {
+		color: var(--link);
 	}
-	.newsletter .radio:has(input:focus-visible) {
-		outline-color: var(--on-pixel);
-	}
-	:global(.route-on) .newsletter:not(.arrived) .radio {
-		background: var(--surface-raised);
-		border-color: var(--ink-muted);
-		color: var(--ink);
-	}
-	:global(.route-on) .newsletter:not(.arrived) .radio:hover {
-		background: var(--ink);
-		border-color: var(--ink);
-		color: var(--surface);
-	}
+	:global(.route-on) .newsletter:not(.arrived) button,
 	:global(.route-on) .newsletter:not(.arrived) .radio:has(input:checked) {
-		background: var(--pixel);
-		border-color: var(--pixel);
 		color: var(--on-pixel);
+		background: var(--pixel);
+	}
+	:global(.route-on) .newsletter:not(.arrived) button:hover {
+		color: var(--surface);
+		background: var(--ink);
 	}
 	:global(.route-on) .newsletter:not(.arrived) .radio:has(input:focus-visible) {
-		outline-color: var(--ink);
+		outline-color: var(--pixel);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.newsletter {
+			transition:
+				background-size var(--dur-3) var(--ease-out),
+				color var(--dur-3) var(--ease-out),
+				box-shadow var(--dur-3) var(--ease-out);
+		}
+		button svg {
+			transition: translate var(--dur-2) var(--ease-out);
+		}
 	}
 	.hp {
 		position: absolute;
@@ -316,6 +273,7 @@ const messages = { pending: t(lang, 'newsletter.status.pending'), exists: t(lang
 	.status {
 		margin: var(--space-4) 0 0;
 		padding: var(--space-3) var(--space-4);
+		color: var(--ink);
 		background: var(--surface-raised);
 		border: 1px solid var(--line);
 	}

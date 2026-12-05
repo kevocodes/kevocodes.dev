@@ -88,15 +88,27 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 		draw();
 	};
 	const LEAD = 160; // px of scroll that draw the stub and the turn into the gutter
+	const INTRO_DELAY = 700; // the title's square settles first
+	const INTRO = 1100;
+	const t0 = performance.now();
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
+	// A page that barely scrolls draws the route once as it opens, at a steady pace.
+	const intro = () => document.documentElement.scrollHeight - innerHeight < LEAD;
+	const introProgress = () => Math.min(1, Math.max(0, (performance.now() - t0 - INTRO_DELAY) / INTRO));
 	const targetLength = () => {
+		if (still.matches) return total;
 		const { x0, y0, y1, gx, ym, xm } = geo;
 		const h = root.getBoundingClientRect();
 		const head0 = y1 - y0 + Math.abs(x0 - gx); // stub + turn into the gutter
-		const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
-		// A page that barely scrolls, or whose end block is already on screen, draws the whole route as it opens.
-		if (document.documentElement.scrollHeight - innerHeight < LEAD) return total;
-		if (h.top + scrollY + ym < innerHeight * 0.95) return total;
+		const max = document.documentElement.scrollHeight - innerHeight;
+		const atEnd = scrollY >= max - 4;
+		if (intro()) return total * (1 - (1 - introProgress()) ** 3);
+		// A short page whose end block is already on screen spreads the route over the whole scroll,
+		// so it arrives exactly at the bottom instead of the moment the page opens.
+		// clientHeight ignores the mobile toolbar, so the choice does not flip while scrolling.
+		if (h.top + scrollY + ym < document.documentElement.clientHeight * 0.95) {
+			return atEnd ? total : total * Math.min(1, Math.max(0, scrollY / max));
+		}
 		if (scrollY <= 0) return 0;
 		if (scrollY < LEAD) return (scrollY / LEAD) * head0;
 		// The tip races down until it reaches a reading line at 55% of the viewport, then rides it,
@@ -115,15 +127,17 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 		const tip = lit.getPointAtLength(shown);
 		head.setAttribute('x', String(tip.x - 4));
 		head.setAttribute('y', String(tip.y - 4));
-		head.style.opacity = shown > 0.5 && shown < total - 0.5 ? '1' : '0';
-		end.classList.toggle('arrived', shown >= total - 0.5);
+		head.style.opacity = shown > 0.5 && shown < total - 1 ? '1' : '0';
+		end.classList.toggle('arrived', shown >= total - 1);
 	};
 	// Ease the drawn length toward the target each frame: the line glides instead of jumping.
+	// The intro is already timed, so it is painted as is.
 	const tick = () => {
 		const target = targetLength();
-		shown = still.matches || Math.abs(target - shown) < 0.5 ? target : shown + (target - shown) * 0.16;
+		const timed = intro() && introProgress() < 1;
+		shown = timed || Math.abs(target - shown) < 0.5 ? target : shown + (target - shown) * 0.16;
 		paint();
-		raf = shown === target ? 0 : requestAnimationFrame(tick);
+		raf = shown === target && !timed ? 0 : requestAnimationFrame(tick);
 	};
 	const draw = () => {
 		if (!raf) raf = requestAnimationFrame(tick);
