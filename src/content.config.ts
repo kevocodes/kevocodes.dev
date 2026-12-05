@@ -38,4 +38,35 @@ const projects = defineCollection({
 			.refine((d) => !d.cover || !!d.coverAlt, { message: 'coverAlt is required when cover is set', path: ['coverAlt'] }),
 });
 
-export const collections = { blog, projects };
+// Talks and videos: src/content/talks/<slug>.mdx. One entry serves both site languages;
+// `lang` is the language it is given in. The body is the abstract or description.
+const talks = defineCollection({
+	loader: glob({ base: './src/content/talks', pattern: '**/*.mdx' }),
+	schema: z
+		.object({
+			kind: z.enum(['talk', 'video']),
+			title: z.string(),
+			summary: z.string(),
+			/** Day of the talk, or the video's publication date. */
+			date: z.coerce.date(),
+			lang: z.enum(['en', 'es']),
+			/** Talks: event name, place ("San Salvador" or "Online") and its page. */
+			event: z.string().optional(),
+			place: z.string().optional(),
+			eventUrl: z.url().optional(),
+			/** Recording: a YouTube video id (embedded) or a link to any other host. */
+			youtube: z.string().regex(/^[\w-]{11}$/).optional(),
+			videoUrl: z.url().optional(),
+			/** e.g. "18 min". */
+			duration: z.string().optional(),
+			slidesUrl: z.url().optional(),
+			repoUrl: z.url().optional(),
+			/** Slug of a related blog post. */
+			post: z.string().optional(),
+			draft: z.boolean().default(false),
+		})
+		.refine((d) => d.kind === 'talk' || !!(d.youtube || d.videoUrl), { message: 'a video needs youtube or videoUrl', path: ['youtube'] })
+		.refine((d) => d.kind === 'video' || !!d.event, { message: 'a talk needs an event', path: ['event'] }),
+});
+
+export const collections = { blog, projects, talks };
