@@ -11,8 +11,9 @@ const fonts = [
 	{ name: 'Sora', data: font(700), weight: 700 as const },
 ];
 
-/** 1200x630 brand card: #0B0D12 ground, #F6F6F3 text; the one #1F6BFF square is the wordmark's. */
-export async function ogImage(title?: string): Promise<Uint8Array<ArrayBuffer>> {
+/** 1200x630 brand card: #0B0D12 ground, #F6F6F3 text; the one #1F6BFF square is the wordmark's.
+ *  `kicker` is an optional muted line under the title (talks: kind, date, event). */
+export async function ogImage(title?: string, kicker?: string): Promise<Uint8Array<ArrayBuffer>> {
 	const n = title?.length ?? 0;
 	const size = n > 90 ? 52 : n > 50 ? 60 : 72;
 	const tree = {
@@ -24,6 +25,7 @@ export async function ogImage(title?: string): Promise<Uint8Array<ArrayBuffer>> 
 				title
 					? { type: 'div', props: { style: { display: 'flex', fontSize: size, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1.5, maxWidth: 1000 }, children: title } }
 					: { type: 'div', props: { style: { display: 'flex', fontSize: 40, color: '#8A8F9A' }, children: 'Software engineer · Full stack & AI' } },
+				...(kicker ? [{ type: 'div', props: { style: { display: 'flex', fontSize: 32, color: '#8A8F9A' }, children: kicker } }] : []),
 			],
 		},
 	};

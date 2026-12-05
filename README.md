@@ -42,7 +42,7 @@ draft: false
 ---
 ```
 
-A talk without `youtube` or `videoUrl` shows as "not recorded", or as "upcoming" while its date has not passed. A video needs `youtube` or `videoUrl`. The talks pages render per request, so an upcoming talk moves to the archive the day after, without a deploy.
+A talk without `youtube` or `videoUrl` shows as "not recorded", or as "upcoming" while its date has not passed. A video needs `youtube` or `videoUrl`. The talks pages render per request, so an upcoming talk moves to the archive the day after, without a deploy. Each item gets its own social card at `/og/talks/<slug>.png` and structured data: an `Event` for talks, a `VideoObject` for recordings and videos.
 
 ## Analytics
 

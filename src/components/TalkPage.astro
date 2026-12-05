@@ -7,6 +7,7 @@ import VideoEmbed from './VideoEmbed.astro';
 import { postHref } from '../lib/blog';
 import { recordingOf, timeline } from '../lib/talks';
 import { localizePath, t, type Lang } from '../i18n/ui';
+import { breadcrumbs, talkNodes } from '../lib/jsonld';
 
 const { lang, entry } = Astro.props as { lang: Lang; entry: CollectionEntry<'talks'> };
 const d = entry.data;
@@ -22,10 +23,20 @@ const resources = [
 	d.eventUrl && { href: d.eventUrl, label: t(lang, 'talks.event') },
 	d.post && { href: postHref(lang, d.post), label: t(lang, 'talks.post') },
 ].filter(Boolean) as { href: string; label: string }[];
+const image = `/og/talks/${entry.id}.png`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonld = [
+	...talkNodes({ ...d, url, image: new URL(image, Astro.site).href }),
+	breadcrumbs([
+		{ name: t(lang, 'nav.home'), url: new URL(localizePath('/', lang), Astro.site).href },
+		{ name: t(lang, 'talks.title'), url: new URL(localizePath('/talks', lang), Astro.site).href },
+		{ name: d.title, url },
+	]),
+];
 const host = recording?.type === 'link' ? new URL(recording.url).hostname.replace(/^www\./, '') : '';
 ---
 
-<BaseLayout title={`${d.title} · kevocodes`} description={d.summary}>
+<BaseLayout title={`${d.title} · kevocodes`} description={d.summary} image={image} jsonld={jsonld}>
 	<header class="page-head long">
 		<p class="kicker">
 			<span class="kind">{t(lang, isTalk ? 'talks.kind.talk' : 'talks.kind.video')}</span>

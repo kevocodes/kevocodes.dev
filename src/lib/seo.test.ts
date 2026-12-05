@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blogPosting, breadcrumbs, graphJson, person, PERSON_ID, website } from './jsonld.ts';
+import { blogPosting, breadcrumbs, graphJson, isoDuration, person, PERSON_ID, talkNodes, website } from './jsonld.ts';
 import { renderLlms } from './llms.ts';
 import { mdxToMarkdown, postTwin } from './markdown.ts';
 
@@ -47,4 +47,48 @@ test('JSON-LD graph parses and links nodes by @id', () => {
 	assert.equal(by('BlogPosting').headline, 't</script>');
 	assert.equal(by('BreadcrumbList').itemListElement[1].position, 2);
 	assert.ok(!graphJson([person('<')]).includes('<'));
+});
+
+test('isoDuration turns "32 min" and "1 h 5 min" into ISO 8601, else undefined', () => {
+	assert.equal(isoDuration('32 min'), 'PT32M');
+	assert.equal(isoDuration('1 h 5 min'), 'PT1H5M');
+	assert.equal(isoDuration('2 h'), 'PT2H');
+	assert.equal(isoDuration('long'), undefined);
+	assert.equal(isoDuration(undefined), undefined);
+});
+
+const base = { url: 'https://kevocodes.dev/talks/x', title: 'T', summary: 'S', date: new Date('2027-02-14'), lang: 'es' as const, image: 'https://kevocodes.dev/og/talks/x.png' };
+
+test('talkNodes: an in-person talk is an Event at a Place, given by the person', () => {
+	const [ev, ...rest] = talkNodes({ ...base, kind: 'talk', event: 'Conf', place: 'San Salvador', eventUrl: 'https://conf.example' });
+	assert.equal(rest.length, 0);
+	assert.equal(ev['@type'], 'Event');
+	assert.equal(ev.startDate, '2027-02-14');
+	assert.equal(ev.eventAttendanceMode, 'https://schema.org/OfflineEventAttendanceMode');
+	assert.deepEqual(ev.location, { '@type': 'Place', name: 'San Salvador', address: 'San Salvador' });
+	assert.deepEqual(ev.superEvent, { '@type': 'Event', name: 'Conf', url: 'https://conf.example' });
+	assert.deepEqual(ev.performer, { '@id': PERSON_ID });
+	assert.equal(ev.inLanguage, 'es');
+});
+
+test('talkNodes: an online talk recorded on YouTube links the Event to its VideoObject', () => {
+	const [ev, video] = talkNodes({ ...base, kind: 'talk', event: 'Conf', place: 'Online', youtube: 'aqz-KE-bpKQ', duration: '32 min' });
+	assert.equal(ev.eventAttendanceMode, 'https://schema.org/OnlineEventAttendanceMode');
+	assert.deepEqual(ev.location, { '@type': 'VirtualLocation', url: base.url });
+	assert.deepEqual(ev.recordedIn, { '@id': `${base.url}#video` });
+	assert.equal(video['@type'], 'VideoObject');
+	assert.equal(video.embedUrl, 'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ');
+	assert.equal(video.contentUrl, 'https://www.youtube.com/watch?v=aqz-KE-bpKQ');
+	assert.equal(video.thumbnailUrl, 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg');
+	assert.equal(video.uploadDate, '2027-02-14');
+	assert.equal(video.duration, 'PT32M');
+});
+
+test('talkNodes: a video on another host is only a VideoObject with that link and the card as thumbnail', () => {
+	const nodes = talkNodes({ ...base, kind: 'video', videoUrl: 'https://vimeo.com/1' });
+	assert.equal(nodes.length, 1);
+	assert.equal(nodes[0].contentUrl, 'https://vimeo.com/1');
+	assert.equal(nodes[0].embedUrl, undefined);
+	assert.equal(nodes[0].thumbnailUrl, base.image);
+	assert.equal(nodes[0].duration, undefined);
 });
