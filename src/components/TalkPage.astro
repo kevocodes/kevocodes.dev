@@ -36,7 +36,7 @@ const jsonld = [
 const host = recording?.type === 'link' ? new URL(recording.url).hostname.replace(/^www\./, '') : '';
 ---
 
-<BaseLayout title={`${d.title} · kevocodes`} description={d.summary} image={image} jsonld={jsonld}>
+<BaseLayout title={`${d.title} · kevocodes`} description={d.summary} image={image} jsonld={jsonld} markdown={`${Astro.url.pathname}.md`}>
 	<header class="page-head long">
 		<p class="kicker">
 			<span class="kind">{t(lang, isTalk ? 'talks.kind.talk' : 'talks.kind.video')}</span>

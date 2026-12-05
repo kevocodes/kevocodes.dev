@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blogPosting, breadcrumbs, graphJson, isoDuration, person, PERSON_ID, talkNodes, website } from './jsonld.ts';
 import { renderLlms } from './llms.ts';
-import { mdxToMarkdown, postTwin } from './markdown.ts';
+import { mdxToMarkdown, postTwin, talkTwin } from './markdown.ts';
 
 const labels = { note: 'Note', warning: 'Warning' };
 
@@ -91,4 +91,34 @@ test('talkNodes: a video on another host is only a VideoObject with that link an
 	assert.equal(nodes[0].embedUrl, undefined);
 	assert.equal(nodes[0].thumbnailUrl, base.image);
 	assert.equal(nodes[0].duration, undefined);
+});
+
+test('renderLlms adds an about paragraph and links talks to their .md twins', () => {
+	const out = renderLlms(
+		'Bio.',
+		[{ heading: 'English', pages: [], posts: [], talks: [{ title: 'T', description: 'about t', path: '/talks/t' }] }],
+		'I build things.',
+	);
+	assert.equal(out, '# kevocodes\n\n> Bio.\n\nI build things.\n\n## English\n\n- [T](https://kevocodes.dev/talks/t.md): about t\n');
+});
+
+test('talkTwin: frontmatter with kind, event and recording, then the abstract', () => {
+	const out = talkTwin({
+		title: 'T',
+		description: 'S',
+		date: new Date('2027-02-14'),
+		lang: 'es',
+		path: '/es/talks/t',
+		markdown: 'Abstract.',
+		kind: 'talk',
+		facts: [
+			['Event', 'Conf'],
+			['Place', 'San Salvador'],
+			['Recording', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'],
+		],
+	});
+	assert.equal(
+		out,
+		'---\ntitle: "T"\ndescription: "S"\ndate: 2027-02-14\ncanonical: https://kevocodes.dev/es/talks/t\nlanguage: es\nkind: talk\n---\n\n# T\n\n- Event: Conf\n- Place: San Salvador\n- Recording: https://www.youtube.com/watch?v=aqz-KE-bpKQ\n\nAbstract.\n',
+	);
 });

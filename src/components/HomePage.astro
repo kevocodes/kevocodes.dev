@@ -67,7 +67,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 				<span class="addr">{email}</span>
 				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" /></svg>
 			</a>
-			<button type="button" class="copy" data-copy={email} data-label={t(lang, 'home.contact.copy')} data-done={t(lang, 'home.contact.copied')} hidden>
+			<button type="button" class="copy" data-copy={email} data-label={t(lang, 'home.contact.copy')} data-done={t(lang, 'home.contact.copied')} aria-label={t(lang, 'home.contact.copy')} hidden>
 				<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 5.5h8v8h-8z M2.5 10.5v-8h8" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				<span class="copy-label">{t(lang, 'home.contact.copy')}</span>
 			</button>

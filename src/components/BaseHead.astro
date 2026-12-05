@@ -61,7 +61,8 @@ const xDefault = langs.includes('en') ? new URL(localizePath(Astro.url.pathname,
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content={ogImage} />
 
-<Font cssVariable="--font-sora" preload />
+<!-- Preload only what the first paint needs: body (400) and headings (700), Latin. -->
+<Font cssVariable="--font-sora" preload={[{ weight: 400, subset: 'latin' }, { weight: 700, subset: 'latin' }]} />
 <Font cssVariable="--font-jetbrains" />
 <meta name="generator" content={Astro.generator} />
 {

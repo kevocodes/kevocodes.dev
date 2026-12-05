@@ -62,8 +62,8 @@ export default defineConfig({
 	integrations: [
 		mdx(),
 		sitemap({
-			// The post-confirmation landing is not a page to rank.
-			filter: (page) => !page.includes('/newsletter/confirmed'),
+			// The post-confirmation landing and the dev-only previews are not pages to rank.
+			filter: (page) => !page.includes('/newsletter/confirmed') && !page.includes('/preview/'),
 			customPages: talkPages,
 			i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
 		}),
