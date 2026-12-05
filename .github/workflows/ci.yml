@@ -32,7 +32,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
-          path: dist/client
+          path: dist
           retention-days: 7
 
   lighthouse:
@@ -44,10 +44,16 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: dist/client
+          path: dist
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          cache: pnpm
+      # Pages like /talks render per request, so the checks run against the real server, not the static folder.
+      - run: pnpm install --frozen-lockfile --prod
       - run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
 
   links:
@@ -59,7 +65,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: dist/client
+          path: dist
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config lychee.toml --root-dir "${{ github.workspace }}/dist/client" --no-progress 'dist/client/**/*.html'
@@ -74,12 +80,18 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: dist/client
+          path: dist
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Serve dist and run pa11y-ci
+          cache: pnpm
+      # Pages like /talks render per request, so the checks run against the real server, not the static folder.
+      - run: pnpm install --frozen-lockfile --prod
+      - name: Start the server and run pa11y-ci
         run: |
-          npx --yes http-server dist/client -p 4173 -s &
+          PORT=4173 node dist/server/entry.mjs &
           npx --yes wait-on http://localhost:4173/
           npx --yes pa11y-ci@4 --config .pa11yci.json

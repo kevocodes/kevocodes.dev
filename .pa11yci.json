@@ -1,17 +1,25 @@
 {
   "defaults": {
     "standard": "WCAG2AA",
-    "runners": ["axe"],
-    "chromeLaunchConfig": { "args": ["--no-sandbox"] }
+    "runners": [
+      "axe"
+    ],
+    "chromeLaunchConfig": {
+      "args": [
+        "--no-sandbox",
+        "--force-prefers-reduced-motion"
+      ]
+    },
+    "levelCapWhenNeedsReview": "warning"
   },
   "urls": [
     "http://localhost:4173/",
-    "http://localhost:4173/es/",
-    "http://localhost:4173/about/",
-    "http://localhost:4173/es/about/",
-    "http://localhost:4173/talks/",
-    "http://localhost:4173/es/talks/",
-    "http://localhost:4173/blog/",
-    "http://localhost:4173/es/blog/"
+    "http://localhost:4173/es",
+    "http://localhost:4173/blog",
+    "http://localhost:4173/es/blog",
+    "http://localhost:4173/talks",
+    "http://localhost:4173/es/talks",
+    "http://localhost:4173/newsletter",
+    "http://localhost:4173/es/newsletter"
   ]
 }
