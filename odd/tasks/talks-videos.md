@@ -20,14 +20,17 @@ Branch: feat/site (fast-forwarded to main per deploy). Delivery: single deploy a
 
 ## Tasks
 
-- [ ] T1 S2,S3 Content collection `talks` (MDX) + helpers (sorting, upcoming/past split, drafts) with tests; drop `src/data/talks.ts`. Route: inline.
-- [ ] T2 S1,S3,S6 Detail page with video facade (YouTube, privacy-enhanced, click to load), no-recording state, upcoming state, resources. Route: inline.
-- [ ] T3 S2,S3,S4 List page: new title, kind labels, filter, upcoming first, past grouped by year, badges. Route: inline.
-- [ ] T4 S5 `pnpm samples` writes sample talks/videos for every scenario; remove `/preview/talks` and `src/lib/samples.ts`. Route: inline.
-- [ ] T5 S1-S6 Visual check of every scenario (390/1440, light/dark, en/es), deploy, live check. Route: inline.
+- [x] T1 S2,S3 Content collection `talks` (MDX) + helpers (sorting, upcoming/past split, drafts) with tests; drop `src/data/talks.ts`. Route: inline. Commit d96dbde. RED: module missing; GREEN: 33 pass.
+- [x] T2 S1,S3,S6 Detail page with video facade (YouTube, privacy-enhanced, click to load), no-recording state, upcoming state, resources. Route: inline. Commit 5919501.
+- [x] T3 S2,S3,S4 List page: new title, kind labels, filter, upcoming first, past grouped by year, badges. Route: inline. Commit 5919501.
+- [x] T4 S5 `pnpm samples` writes sample talks/videos for every scenario; remove `/preview/talks` and `src/lib/samples.ts`. Route: inline. Commit fddd63c.
+- [x] T5 S1-S6 Visual check of every scenario (390/1440, light/dark, en/es), deploy, live check. Route: inline.
 
 ## Log
 
 - L1 (2026-12-04) User: "es que a eso de las charlas quiero meterle amor, la idea es tener la vista de detalle, nada mas que no seran solo charlas, sini tambien pueden ser videos informativos. tambien las charlas nomsiempre tendran disponible el video, considera todos esos escenarios"
 - L2 Naming agreed after recommendation: menu "Charlas", title "Charlas y videos", filter, `/talks` kept.
 - L3 Content model: one flat collection (`src/content/talks/<slug>.mdx`) with a `lang` field for the spoken language; the same item shows in both site languages with localized chrome, body marked with its own `lang`. No CSP on the site, so a youtube-nocookie iframe is allowed.
+- L4 Talks pages render per request (`prerender = false`) so "upcoming" follows today's date without a deploy; published detail pages are added to the sitemap from astro.config.
+- L5 Evidence: filter All 14 / Videos 5 / Talks 9 with empty groups hidden; 0 YouTube requests before play, youtube-nocookie iframe after; prod build with drafts present lists 0 samples and 404s a draft talk; empty build shows the empty slide; live /talks and /es/talks 200, /es/talks/nada 404 (lang es). Deployed 2026-12-04.
+- L6 Not done: JSON-LD (Event / VideoObject) and per-item OG images; the default OG image is used.
