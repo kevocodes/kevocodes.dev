@@ -29,6 +29,8 @@ const lang = langFromUrl(Astro.url);
 				var th = localStorage.getItem('theme');
 				if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th;
 			} catch (e) {}
+			// Blocks the route lights wait as outlines from the first paint, instead of flashing filled.
+			document.documentElement.classList.add('route-on');
 		</script>
 		<BaseHead title={title} description={description} langs={langs} image={image} jsonld={jsonld} markdown={markdown} noindex={noindex} />
 	</head>

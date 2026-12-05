@@ -93,30 +93,29 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 	const t0 = performance.now();
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
 	// A page that barely scrolls draws the route once as it opens, at a steady pace.
-	const intro = () => document.documentElement.scrollHeight - innerHeight < LEAD;
+	const intro = () => document.documentElement.scrollHeight - innerHeight < 96;
 	const introProgress = () => Math.min(1, Math.max(0, (performance.now() - t0 - INTRO_DELAY) / INTRO));
 	const targetLength = () => {
 		if (still.matches) return total;
+		if (intro()) return total * (1 - (1 - introProgress()) ** 3);
 		const { x0, y0, y1, gx, ym, xm } = geo;
 		const h = root.getBoundingClientRect();
-		const head0 = y1 - y0 + Math.abs(x0 - gx); // stub + turn into the gutter
-		const max = document.documentElement.scrollHeight - innerHeight;
+		const H = innerHeight;
+		const max = document.documentElement.scrollHeight - H;
 		const atEnd = scrollY >= max - 4;
-		if (intro()) return total * (1 - (1 - introProgress()) ** 3);
-		// A short page whose end block is already on screen spreads the route over the whole scroll,
-		// so it arrives exactly at the bottom instead of the moment the page opens.
-		// clientHeight ignores the mobile toolbar, so the choice does not flip while scrolling.
-		if (h.top + scrollY + ym < document.documentElement.clientHeight * 0.95) {
-			return atEnd ? total : total * Math.min(1, Math.max(0, scrollY / max));
-		}
+		const head0 = y1 - y0 + Math.abs(x0 - gx); // stub + turn into the gutter
+		const lead = Math.min(LEAD, max * 0.3);
 		if (scrollY <= 0) return 0;
-		if (scrollY < LEAD) return (scrollY / LEAD) * head0;
-		// The tip races down until it reaches a reading line at 55% of the viewport, then rides it,
-		// so it is always on screen.
-		const reading = innerHeight * 0.55 - h.top;
-		const raced = y1 + (scrollY - LEAD) * 3;
+		if (scrollY < lead) return (scrollY / lead) * head0;
+		// The tip races down until it reaches a reading line on screen, then rides it, so it is always
+		// in view. The line sits at 55% of the screen; on a short page it rises so the route arrives
+		// around 60% of the scroll, while the end block is still on screen, instead of on open.
+		const endDoc = h.top + scrollY + ym;
+		const line = Math.min(H * 0.55, Math.max(H * 0.15, endDoc - max * 0.6));
+		const reading = line - h.top;
+		const raced = y1 + (scrollY - lead) * 3;
 		const tipY = atEnd ? ym : Math.max(y1, Math.min(ym, reading, raced));
-		const into = tipY >= ym && (atEnd || reading >= ym) ? Math.abs(xm - gx) : 0;
+		const into = tipY >= ym ? Math.abs(xm - gx) : 0;
 		return Math.min(total, head0 + (tipY - y1) + into);
 	};
 	let shown = 0;
