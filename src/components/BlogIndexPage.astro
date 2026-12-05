@@ -4,9 +4,12 @@ import PostList from './PostList.astro';
 import { getPosts, tagHref, tagsOf } from '../lib/blog';
 import { localizePath, t, type Lang } from '../i18n/ui';
 
-const { lang, tag } = Astro.props as { lang: Lang; tag?: string };
+import type { Page } from 'astro';
+
+type Post = Awaited<ReturnType<typeof getPosts>>[number];
+const { lang, tag, page } = Astro.props as { lang: Lang; tag?: string; page?: Page<Post> };
 const all = await getPosts(lang);
-const posts = tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
+const posts = page ? page.data : tag ? all.filter((p) => p.data.tags.includes(tag)) : all;
 const tags = tagsOf(all);
 const blog = localizePath('/blog', lang);
 ---
@@ -42,7 +45,19 @@ const blog = localizePath('/blog', lang);
 
 {
 	posts.length ? (
-		<PostList lang={lang} posts={posts} detailed />
+		<>
+			<PostList lang={lang} posts={posts} detailed />
+			{page && page.lastPage > 1 && (
+				<nav class="pager" aria-label={t(lang, 'blog.pages')}>
+					{page.url.prev ? <a class="chip" href={page.url.prev} rel="prev">← {t(lang, 'blog.newer')}</a> : <span />}
+					<span class="count">
+						<span class="visually-hidden">{t(lang, 'blog.pageOf').replace('{n}', String(page.currentPage)).replace('{total}', String(page.lastPage))}</span>
+						<span aria-hidden="true">{page.currentPage} / {page.lastPage}</span>
+					</span>
+					{page.url.next ? <a class="chip" href={page.url.next} rel="next">{t(lang, 'blog.older')} →</a> : <span />}
+				</nav>
+			)}
+		</>
 	) : (
 		<>
 			<section class="blank" aria-label={t(lang, 'blog.empty')}>
@@ -123,6 +138,26 @@ const blog = localizePath('/blog', lang);
 	.tags {
 		margin-bottom: var(--cell);
 	}
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: var(--space-3);
+		margin-top: var(--cell);
+	}
+	.pager .chip,
+	.pager .count {
+		white-space: nowrap;
+	}
+	.pager [rel='next'] {
+		justify-self: end;
+	}
+	.pager .count {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--ink-muted);
+	}
+
 	.rss {
 		margin: var(--cell) 0 0;
 		font-size: 0.875rem;

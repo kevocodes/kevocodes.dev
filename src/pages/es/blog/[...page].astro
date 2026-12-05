@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogIndexPage from '../../../components/BlogIndexPage.astro';
+import { getPosts, PAGE_SIZE } from '../../../lib/blog';
+import { t } from '../../../i18n/ui';
+
+// Page 1 is /es/blog, then /es/blog/2 and on.
+export const getStaticPaths = (async ({ paginate }) => paginate(await getPosts('es'), { pageSize: PAGE_SIZE })) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+const title = first ? t('es', 'blog.title') : `${t('es', 'blog.title')} · ${t('es', 'blog.page').replace('{n}', String(page.currentPage))}`;
+---
+
+<!-- Later pages may not exist in the other language, so only page 1 links its translation. -->
+<BaseLayout title={`${title} · kevocodes`} description={t('es', 'blog.description')} langs={first ? undefined : ['es']}>
+	<BlogIndexPage lang="es" page={page} />
+</BaseLayout>
