@@ -95,3 +95,23 @@ jobs:
           PORT=4173 node dist/server/entry.mjs &
           npx --yes wait-on http://localhost:4173/
           npx --yes pa11y-ci@4 --config .pa11yci.json
+
+  # Deploys main only after every check passed. Dokploy's webhook expects a GitHub-style push payload.
+  deploy:
+    needs: [build, lighthouse, links, a11y]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Dokploy deploy
+        env:
+          DOKPLOY_WEBHOOK: ${{ secrets.DOKPLOY_WEBHOOK }}
+          SHA: ${{ github.sha }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          test -n "$DOKPLOY_WEBHOOK" || { echo "::error::The DOKPLOY_WEBHOOK secret is not set"; exit 1; }
+          jq -n --arg sha "$SHA" --arg msg "$MESSAGE" '{ref: "refs/heads/main", after: $sha, head_commit: {id: $sha, message: $msg}}' > payload.json
+          code=$(curl -sS -o response.json -w '%{http_code}' -X POST "$DOKPLOY_WEBHOOK" \
+            -H 'Content-Type: application/json' -H 'X-GitHub-Event: push' --data @payload.json)
+          cat response.json; echo
+          test "$code" = 200
