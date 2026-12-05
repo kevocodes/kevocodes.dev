@@ -27,7 +27,7 @@ Findings: no compression on any response (home HTML 27.8 KB raw); 6 font files p
 - [x] T2 S3 llms.txt / llms-full.txt rework; Markdown twins for talks and videos. Route: inline.
 - [x] T3 S2 Home title/description and Person identity (Kevin Escobar, alias kevocodes). Route: inline. RED: person test failed on name 'kevocodes'; GREEN: 40/40.
 - [x] T4 S4 Compression: `kevocodes-site-compress` middleware on the websecure router of the app's Dokploy Traefik config (server-side, not in the repo; backup in the session scratchpad). Live: home 27,852 B raw -> 8,051 B gzip. Route: inline.
-- [ ] T5 S1-S5 Re-measure, deploy, compare with the baseline. Route: inline.
+- [x] T5 S1-S5 Re-measure live (Lighthouse 12 mobile): /, /es/blog, /es/talks all 100/100/100/100, LCP 1.2 s, 81-84 KiB (baseline 99/94, 97, 93; LCP 2.0-2.5 s; 148 KiB). Route: inline.
 
 ## Log
 
@@ -37,3 +37,4 @@ Findings: no compression on any response (home HTML 27.8 KB raw); 6 font files p
 - L4 2026-12-04 user, on applying the real name to the home title, description and Person JSON-LD: "dale". Title 63/67 chars, description 126/143 chars; WebSite name stays kevocodes.
 - L5 2026-12-04 user: "dale activalo." Compression on; http still 301s to https; assets keep immutable caching.
 - L6 2026-12-04 user: "otra cosa, por que cada deploy ralla el ci/cd?" Causes: CI checked the static dist/client while /talks renders per request (404 in Lighthouse, link check, pa11y); /about no longer exists; pa11y 9 counts axe needs-review results (text over the grid gradient) as errors and measured mid-animation. Fixed in the CI commit; local pa11y 8/8, Lighthouse 99-100 on /, /es, /blog, /talks.
+- L7 2026-12-04 feature closed: all tasks done, CI green on main.
