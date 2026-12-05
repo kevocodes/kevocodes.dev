@@ -29,3 +29,6 @@ pnpm-debug.log*
 # Impeccable working material
 .impeccable/mocks/
 .impeccable/review/
+
+# dev-only sample posts (scripts/samples.mjs)
+src/content/blog/*/sample-*.mdx

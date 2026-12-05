@@ -11,11 +11,12 @@ export function reveal() {
 		const h = innerHeight;
 		// At the very bottom nothing can scroll up to the line, so everything visible counts as reached.
 		const end = scrollY + h >= document.documentElement.scrollHeight - 2;
-		for (const el of rv) {
-			const top = el.getBoundingClientRect().top;
-			el.classList.toggle('in', top < h * 0.9);
-			el.classList.toggle('on', top < (end ? h : h * 0.55));
-		}
+		// Read every position first, then write: interleaving would force a layout per element.
+		const tops = rv.map((el) => el.getBoundingClientRect().top);
+		rv.forEach((el, i) => {
+			el.classList.toggle('in', tops[i] < h * 0.9);
+			el.classList.toggle('on', tops[i] < (end ? h : h * 0.55));
+		});
 	};
 	addEventListener(
 		'scroll',
