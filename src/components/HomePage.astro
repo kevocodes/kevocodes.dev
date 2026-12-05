@@ -272,7 +272,7 @@ const writingRows = `--rows-m:${cards * 6};--rows-t:${cardPairs * 4};--after-m:$
 		margin-top: var(--cell);
 	}
 
-	.route-on .close-mail:not(.arrived, :hover) {
+	:global(.route-on) .close-mail:not(.arrived, :hover) {
 		background-size: 0% 100%;
 		color: var(--ink);
 		box-shadow: inset 0 0 0 1px var(--line);

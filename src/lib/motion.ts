@@ -67,6 +67,7 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 
 	let geo = { x0: 0, y0: 0, y1: 0, gx: 0, ym: 0, xm: 0 };
 	let total = 0;
+	let shown = 0;
 	const layout = () => {
 		const h = root.getBoundingClientRect();
 		const s = start.getBoundingClientRect();
@@ -84,7 +85,11 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 		svg.setAttribute('height', String(h.height));
 		const { x0, y0, y1, gx, ym, xm } = geo;
 		lit.setAttribute('d', `M${x0} ${y0}V${y1}H${gx}V${ym}H${xm}`);
+		// Keep the drawn share when the path is re-measured (fonts, the settling square), so an
+		// arrived block stays lit instead of emptying and filling again.
+		const share = total ? shown / total : 0;
 		total = lit.getTotalLength();
+		shown = share * total;
 		draw();
 	};
 	const LEAD = 160; // px of scroll that draw the stub and the turn into the gutter
@@ -118,7 +123,6 @@ export function route({ root, start, end, gutter, turn }: RouteOptions) {
 		const into = tipY >= ym ? Math.abs(xm - gx) : 0;
 		return Math.min(total, head0 + (tipY - y1) + into);
 	};
-	let shown = 0;
 	let raf = 0;
 	const paint = () => {
 		lit.style.strokeDasharray = `${total}`;
