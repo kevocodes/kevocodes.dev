@@ -1,5 +1,6 @@
 # Production stack deployed by Dokploy (domain lists.kevocodes.dev -> listmonk:9000).
 # No admin env on purpose: the owner creates the first admin in the web UI.
+# Templates under ./static override Listmonk's built-in emails and public pages (--static-dir).
 # SMTP (Resend) and the root URL are set in the Listmonk UI; secrets never live in this repo.
 services:
   listmonk:
@@ -8,7 +9,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"]
+    command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config '' --static-dir /listmonk/static"]
     environment:
       LISTMONK_app__address: 0.0.0.0:9000
       LISTMONK_db__host: db
@@ -20,6 +21,8 @@ services:
       TZ: Etc/UTC
     volumes:
       - listmonk-uploads:/listmonk/uploads
+      # kevocodes branding: these files replace Listmonk's own; anything not here falls back to the built-in copy.
+      - ./static:/listmonk/static:ro
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://localhost:9000/health || exit 1']
       interval: 10s

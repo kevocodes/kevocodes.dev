@@ -1,0 +1,14 @@
+{{/* Status messages. A confirmed opt-in hands off to the site's own page, in the language the email carried. */}}
+{{ define "message" }}
+	{{ template "header" .}}
+	{{ if eq .Data.Title (L.T "public.subConfirmedTitle") }}
+	<script>
+		location.replace('https://kevocodes.dev' + (new URLSearchParams(location.search).get('lang') === 'es' ? '/es' : '') + '/newsletter/confirmed');
+	</script>
+	{{ end }}
+	<h2>{{ .Data.Title }}</h2>
+	<div>
+		{{ .Data.Message }}
+	</div>
+	{{ template "footer" .}}
+{{ end }}

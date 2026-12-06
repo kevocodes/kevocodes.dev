@@ -10,7 +10,7 @@ services:
         condition: service_healthy
     ports:
       - '127.0.0.1:${LISTMONK_PORT:-9000}:9000'
-    command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"]
+    command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config '' --static-dir /listmonk/static"]
     environment:
       LISTMONK_app__address: 0.0.0.0:9000
       LISTMONK_db__host: db
@@ -24,6 +24,8 @@ services:
       TZ: Etc/UTC
     volumes:
       - listmonk-uploads:/listmonk/uploads
+      # kevocodes branding: these files replace Listmonk's own; anything not here falls back to the built-in copy.
+      - ./static:/listmonk/static:ro
     healthcheck:
       test: ['CMD-SHELL', 'wget -qO- http://localhost:9000/health || exit 1']
       interval: 10s

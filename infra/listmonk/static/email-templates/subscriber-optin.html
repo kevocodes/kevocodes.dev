@@ -1,0 +1,20 @@
+{{/* Double opt-in email. Spanish when the subscriber joined the ES list; the subject comes from <title data-i18n>. */}}
+{{ define "subscriber-optin" }}
+{{ $es := false }}
+{{ range .Lists }}{{ if eq .UUID "092b84c8-0546-4ac1-b7db-60fb5141e293" }}{{ $es = true }}{{ end }}{{ end }}
+{{ template "header" . }}
+{{ if $es }}
+<title data-i18n>Confirma tu suscripción a kevocodes</title>
+<h1>Confirma tu suscripción<span class="sq"></span></h1>
+<p>Gracias por suscribirte. Confirma este correo y te llegarán los nuevos posts de kevocodes.dev: correos ocasionales, sin spam.</p>
+<p><a href="{{ .OptinURL }}&amp;lang=es" class="button">Confirmar suscripción</a></p>
+<p class="muted">Si no fuiste tú, ignora este correo y no volverás a saber de nosotros.</p>
+{{ else }}
+<title data-i18n>Confirm your kevocodes subscription</title>
+<h1>Confirm your subscription<span class="sq"></span></h1>
+<p>Thanks for signing up. Confirm this address and new posts from kevocodes.dev will reach your inbox: occasional emails, no spam.</p>
+<p><a href="{{ .OptinURL }}&amp;lang=en" class="button">Confirm subscription</a></p>
+<p class="muted">If this wasn't you, ignore this email and you won't hear from us again.</p>
+{{ end }}
+{{ template "footer" }}
+{{ end }}
