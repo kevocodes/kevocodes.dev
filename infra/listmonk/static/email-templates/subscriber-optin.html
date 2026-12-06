@@ -5,16 +5,16 @@
 {{ template "header" . }}
 {{ if $es }}
 <title data-i18n>Confirma tu suscripción a kevocodes</title>
-<h1>Confirma tu suscripción<span class="sq"></span></h1>
-<p>Gracias por suscribirte. Confirma este correo y te llegarán los nuevos posts de kevocodes.dev: correos ocasionales, sin spam.</p>
-<p><a href="{{ .OptinURL }}&amp;lang=es" class="button">Confirmar suscripción</a></p>
-<p class="muted">Si no fuiste tú, ignora este correo y no volverás a saber de nosotros.</p>
+<h1 style="margin: 0 0 16px; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; color: #111111;">Confirma tu suscripción<span style="display: inline-block; width: 6px; height: 6px; margin: 0 1px; background-color: #1F6BFF; font-size: 1px; line-height: 1px; vertical-align: baseline; overflow: hidden;">&nbsp;</span></h1>
+<p style="margin: 0 0 24px; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #111111;">Gracias por suscribirte. Confirma este correo y te llegarán los nuevos posts de kevocodes.dev: correos ocasionales, sin spam.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#1F6BFF" style="background: #1F6BFF;"><a href="{{ .OptinURL }}&amp;lang=es" style="display: inline-block; padding: 14px 24px; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; color: #FFFFFF; text-decoration: none;">Confirmar suscripción</a></td></tr></table>
+<p style="margin: 24px 0 0; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #5C606B;">Si no fuiste tú, ignora este correo y no volverás a saber de nosotros.</p>
 {{ else }}
 <title data-i18n>Confirm your kevocodes subscription</title>
-<h1>Confirm your subscription<span class="sq"></span></h1>
-<p>Thanks for signing up. Confirm this address and new posts from kevocodes.dev will reach your inbox: occasional emails, no spam.</p>
-<p><a href="{{ .OptinURL }}&amp;lang=en" class="button">Confirm subscription</a></p>
-<p class="muted">If this wasn't you, ignore this email and you won't hear from us again.</p>
+<h1 style="margin: 0 0 16px; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.03em; color: #111111;">Confirm your subscription<span style="display: inline-block; width: 6px; height: 6px; margin: 0 1px; background-color: #1F6BFF; font-size: 1px; line-height: 1px; vertical-align: baseline; overflow: hidden;">&nbsp;</span></h1>
+<p style="margin: 0 0 24px; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #111111;">Thanks for signing up. Confirm this address and new posts from kevocodes.dev will reach your inbox: occasional emails, no spam.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#1F6BFF" style="background: #1F6BFF;"><a href="{{ .OptinURL }}&amp;lang=en" style="display: inline-block; padding: 14px 24px; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; color: #FFFFFF; text-decoration: none;">Confirm subscription</a></td></tr></table>
+<p style="margin: 24px 0 0; font-family: Sora, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.6; color: #5C606B;">If this wasn't you, ignore this email and you won't hear from us again.</p>
 {{ end }}
 {{ template "footer" }}
 {{ end }}
