@@ -1,0 +1,32 @@
+{{/* Double opt-in landing. A browser confirms on its own and lands on the site's confirmed page (see message.html);
+     the button is the no-JavaScript fallback, so link scanners that only fetch the page confirm nothing.
+     The email adds ?lang=es|en; the copy follows it. */}}
+{{ define "optin" }}
+{{ template "header" .}}
+<section>
+	<form method="post" class="optin-form" id="optin">
+		{{ range $i, $l := .Data.Lists }}
+			<input type="hidden" name="l" value="{{ $l.UUID }}" />
+		{{ end }}
+		<input type="hidden" name="confirm" value="true" />
+		<div data-lang="en">
+			<h2>Confirm your subscription</h2>
+			<p>One tap and new posts from kevocodes.dev will reach your inbox.</p>
+			<p><button type="submit" class="button">Confirm subscription</button></p>
+		</div>
+		<div data-lang="es" hidden>
+			<h2>Confirma tu suscripción</h2>
+			<p>Un toque y los nuevos posts de kevocodes.dev llegarán a tu correo.</p>
+			<p><button type="submit" class="button">Confirmar suscripción</button></p>
+		</div>
+	</form>
+	<script>
+		if (new URLSearchParams(location.search).get('lang') === 'es') {
+			document.querySelector('[data-lang="en"]').hidden = true;
+			document.querySelector('[data-lang="es"]').hidden = false;
+		}
+		document.getElementById('optin').submit();
+	</script>
+</section>
+{{ template "footer" .}}
+{{ end }}
